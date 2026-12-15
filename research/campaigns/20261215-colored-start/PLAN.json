@@ -1,0 +1,191 @@
+{
+ "version": 1,
+ "question": "Must a Genesis universe start from white noise (all colours) to grow? With T1's law on the torus, remove from the start every colour (plane-wave mode) that the law would grow, keep the norm, and see whether matter still gathers, how late, and whether the missing colours come back through the law's nonlinear term or only through rounding errors. 3D first, then 2D.",
+ "prior_access": "Written while T1 (20261215-torus-vs-box) was running and before any of its results were read. The T6 code reuses T1's stepper and measures unchanged. A check on a synthetic 16^3 array confirmed that removing the growing band leaves its rms at 2.6e-16 (rounding). Known physics recalled, not re-checked: a cubic nonlinearity couples modes k1+k2-k3; under the linear part, modes with E_k < mu grow at rate gamma(mu - E_k). No study run of T6 existed when this plan was committed.",
+ "independent_unit": "One seed = one triple (white, coloured, linear control) built from the same Gaussian array. Four seeds in 3D 48^3 and four in 2D 256^2.",
+ "inputs": "genesis/models/gpe_local.py DEFAULTS (g=1, mu=1, gamma=0.03, dt=0.2, RK4, 0.01 complex noise), torus (periodic) as in T1. Coloured: the growing band (lattice E_k < mu: 6241 of 110592 modes in 48^3, 12113 of 65536 in 256^2) is set to zero in the initial array and the array is rescaled to the white array's norm. Linear control: the coloured start with g=0 (no nonlinear term), run to T=300 only. The FFT builds the start and measures; it never enters the evolution.",
+ "measurement": "Every 10 time units: mean density nbar, vortex plaquette fraction and count, flow energy, windings (T1's code), rms amplitude of the growing band and of the rest (orthonormal FFT). t_fill = first time nbar >= 0.9.",
+ "alternatives": "Predictions written before any run. H1: every coloured run fills (t_fill exists by T=3000), in 3D and in 2D. Miss if any coloured run never fills. H2: the coloured start is late: t_fill(coloured) - t_fill(white) >= 50 time units in 4/4 seed pairs (3D and 2D separately). Miss if two or more pairs have a delay below 50 or no t_fill; one such pair is reported as neither. H3: the missing colours are rebuilt by the law's nonlinear term, not by rounding: at t=20, the growing-band rms of the coloured run is at least 1000 times that of the linear control, in 4/4 seeds (3D and 2D). Miss otherwise. What remains at T (vortices, windings) is reported for each run without a prediction.",
+ "stopping": "All 24 listed runs to their T. A non-finite field stops a run and is reported as failed. No stopping on a statistic.",
+ "tracked_inputs": [
+  "research/campaigns/20261215-colored-start/run.py",
+  "research/campaigns/20261215-colored-start/analyze.py",
+  "research/campaigns/20261215-torus-vs-box/run.py",
+  "genesis/models/gpe_local.py"
+ ],
+ "predictions_ja": {
+  "H1": "法則が好む色を最初から抜いても、物質は満ちる（3D・2D のすべての run で）。外れ：満ちない run が 1 本でもある。",
+  "H2": "ただし遅れる（同じ seed の白と比べて 50 時間以上、4 組すべて）。外れ：50 時間未満か満ちない組が 2 組以上。",
+  "H3": "抜いた色は、法則の非線形な項（色どうしの和と差）で作り直される。丸め誤差からではない（t=20 で、非線形を切った対照の 1000 倍以上、4 組すべて）。外れ：そうでない組がある。"
+ },
+ "cases": {
+  "white-3d-n48-s151301": {
+   "start": "white",
+   "dim": 3,
+   "n": 48,
+   "seed": 151301,
+   "T": 3000
+  },
+  "white-3d-n48-s151303": {
+   "start": "white",
+   "dim": 3,
+   "n": 48,
+   "seed": 151303,
+   "T": 3000
+  },
+  "white-3d-n48-s151307": {
+   "start": "white",
+   "dim": 3,
+   "n": 48,
+   "seed": 151307,
+   "T": 3000
+  },
+  "white-3d-n48-s151309": {
+   "start": "white",
+   "dim": 3,
+   "n": 48,
+   "seed": 151309,
+   "T": 3000
+  },
+  "coloured-3d-n48-s151301": {
+   "start": "coloured",
+   "dim": 3,
+   "n": 48,
+   "seed": 151301,
+   "T": 3000
+  },
+  "coloured-3d-n48-s151303": {
+   "start": "coloured",
+   "dim": 3,
+   "n": 48,
+   "seed": 151303,
+   "T": 3000
+  },
+  "coloured-3d-n48-s151307": {
+   "start": "coloured",
+   "dim": 3,
+   "n": 48,
+   "seed": 151307,
+   "T": 3000
+  },
+  "coloured-3d-n48-s151309": {
+   "start": "coloured",
+   "dim": 3,
+   "n": 48,
+   "seed": 151309,
+   "T": 3000
+  },
+  "linear-3d-n48-s151301": {
+   "start": "linear",
+   "dim": 3,
+   "n": 48,
+   "seed": 151301,
+   "T": 300
+  },
+  "linear-3d-n48-s151303": {
+   "start": "linear",
+   "dim": 3,
+   "n": 48,
+   "seed": 151303,
+   "T": 300
+  },
+  "linear-3d-n48-s151307": {
+   "start": "linear",
+   "dim": 3,
+   "n": 48,
+   "seed": 151307,
+   "T": 300
+  },
+  "linear-3d-n48-s151309": {
+   "start": "linear",
+   "dim": 3,
+   "n": 48,
+   "seed": 151309,
+   "T": 300
+  },
+  "white-2d-n256-s151301": {
+   "start": "white",
+   "dim": 2,
+   "n": 256,
+   "seed": 151301,
+   "T": 3000
+  },
+  "white-2d-n256-s151303": {
+   "start": "white",
+   "dim": 2,
+   "n": 256,
+   "seed": 151303,
+   "T": 3000
+  },
+  "white-2d-n256-s151307": {
+   "start": "white",
+   "dim": 2,
+   "n": 256,
+   "seed": 151307,
+   "T": 3000
+  },
+  "white-2d-n256-s151309": {
+   "start": "white",
+   "dim": 2,
+   "n": 256,
+   "seed": 151309,
+   "T": 3000
+  },
+  "coloured-2d-n256-s151301": {
+   "start": "coloured",
+   "dim": 2,
+   "n": 256,
+   "seed": 151301,
+   "T": 3000
+  },
+  "coloured-2d-n256-s151303": {
+   "start": "coloured",
+   "dim": 2,
+   "n": 256,
+   "seed": 151303,
+   "T": 3000
+  },
+  "coloured-2d-n256-s151307": {
+   "start": "coloured",
+   "dim": 2,
+   "n": 256,
+   "seed": 151307,
+   "T": 3000
+  },
+  "coloured-2d-n256-s151309": {
+   "start": "coloured",
+   "dim": 2,
+   "n": 256,
+   "seed": 151309,
+   "T": 3000
+  },
+  "linear-2d-n256-s151301": {
+   "start": "linear",
+   "dim": 2,
+   "n": 256,
+   "seed": 151301,
+   "T": 300
+  },
+  "linear-2d-n256-s151303": {
+   "start": "linear",
+   "dim": 2,
+   "n": 256,
+   "seed": 151303,
+   "T": 300
+  },
+  "linear-2d-n256-s151307": {
+   "start": "linear",
+   "dim": 2,
+   "n": 256,
+   "seed": 151307,
+   "T": 300
+  },
+  "linear-2d-n256-s151309": {
+   "start": "linear",
+   "dim": 2,
+   "n": 256,
+   "seed": 151309,
+   "T": 300
+  }
+ }
+}
