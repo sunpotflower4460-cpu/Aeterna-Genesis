@@ -1,0 +1,276 @@
+{
+ "version": 1,
+ "question": "With the same superfluid law and the same t=0 noise, what grows and what remains when space is a torus (periodic, as in every Genesis white so far) versus a box closed by hard walls? Is the vortex (ring-seed) structure present before the matter fills space, or is it born after? 3D first, then 2D.",
+ "prior_access": "Before writing this plan I had read the P11 report (64^3 periodic, gamma=0.03 and 0.01: vortex rings appear from noise; at 48^3 seed 1 one ring remained near t=766) and the 2026-11-20 drive-stop reports. Known physics consulted from memory, not re-checked: the Kibble-Zurek mechanism and quench-induced persistent currents in ring condensates (Corman et al. 2014, unverified); in a simply connected box with impenetrable walls a vortex-free superflow must vanish (a theorem of potential flow). A pilot ran 20 steps at 48^3 and 64^3 with seed 0 on the torus only to time a step (0.018 s and 0.041 s); no field or measurement from it was looked at. The instruments were checked on synthetic fields (verify.py) only. No study run existed when this plan was committed.",
+ "independent_unit": "One seed = one paired repeat: the same initial complex array evolved in the torus and in the box. Eight seeds in 3D 48^3 and eight in 2D 256^2; two seeds at 3D 64^3 are a resolution/size sensitivity check, not counted in the predictions. Frames of one run are not independent.",
+ "inputs": "Law, coefficients, time step, integrator and initial noise exactly as genesis/models/gpe_local.py DEFAULTS (g=1, mu=1, gamma=0.03 bath, dt=0.2, RK4, psi = 0.01 complex Gaussian noise). Torus: the model's own periodic nearest-neighbour Laplacian. Box: the same stencil with psi=0 beyond the last cell (infinitely high wall). Placed: the law, the bath gamma, the noise, and the shape of space (the condition under study). No vortex, ring, flow or winding is placed.",
+ "measurement": "Every 10 time units: bulk mean density nbar (box bulk = cells at least 3 from a wall); fraction V of bulk plaquettes with nonzero phase winding; bulk flow energy (1/2)|psi|^2|v|^2; on the torus, per axis the most common total winding along closed lines and the fraction of lines sharing it. Derived: t_fill = first time nbar >= 0.9; rebound = max V after t_fill > 1.2 V(t_fill); t_last = last record with any bulk defect plaquette (censored if defects remain at T); persistent flow at T = no bulk defect and flow energy >= 1e-3 (a single winding on a 48 torus gives 8.5e-3); nonzero winding at T = some axis with a nonzero most-common winding shared by >= 90% of lines.",
+ "alternatives": "Predictions (written before any run): H1 (3D 48^3): the torus keeps a flow memory: at least 3/8 torus runs end with nonzero winding, and 0/8 box runs end with a persistent vortex-free flow. Miss if the torus has <= 1/8 or the box >= 1/8. H2 (3D 48^3): the box loses its vortices sooner: t_last(box) < t_last(torus) in >= 6/8 pairs; miss if <= 4/8. H3 (all 32 main runs): the vortex seeds exist before the matter fills: in every run V(t_fill) > 0 and below V(0), and no rebound after t_fill. Miss if any run has V(t_fill) = 0 or not lower than V(0), or if >= 2 runs rebound. H4 (2D, after 3D): (a) the same as H1 in 2D, same thresholds; (b) vortices outlast T in a fraction of 2D runs at least as large as in 3D 48^3 runs; miss if strictly smaller. Results between the hit and miss thresholds are reported as neither. The 64^3 pair is reported without a prediction.",
+ "stopping": "All 36 listed runs to T=3000 (15000 steps). A non-finite field stops a run; it is kept and reported as failed. No stopping on a statistic. Figures use the first seed of each group.",
+ "tracked_inputs": [
+  "research/campaigns/20261215-torus-vs-box/run.py",
+  "research/campaigns/20261215-torus-vs-box/analyze.py",
+  "research/campaigns/20261215-torus-vs-box/verify.py",
+  "genesis/models/gpe_local.py"
+ ],
+ "predictions_ja": {
+  "H1": "3D：トーラスでは『穴を回る流れ』が残る（8 本中 3 本以上で巻き数が 0 でない）。箱では渦のない流れは 0 本。外れ：トーラスが 1 本以下、または箱が 1 本以上。",
+  "H2": "3D：箱のほうが早く渦（輪）を失う（8 組中 6 組以上）。外れ：4 組以下。",
+  "H3": "全 32 本：輪の元（渦）は物質が満ちる前からあり、満ちた時点ではすでに減っていて、満ちた後に増え直さない。外れ：満ちた時点で渦が 0、または減っていない run が 1 本でも、増え直す run が 2 本以上。",
+  "H4": "2D（3D のあと）：(a) H1 と同じことが 2D でも起きる。(b) 最後まで渦が残る割合は 2D のほうが 3D 以上。外れ：(b) が 3D より小さい。"
+ },
+ "cases": {
+  "torus-3d-n48-s151201": {
+   "space": "torus",
+   "dim": 3,
+   "n": 48,
+   "seed": 151201,
+   "T": 3000
+  },
+  "torus-3d-n48-s151207": {
+   "space": "torus",
+   "dim": 3,
+   "n": 48,
+   "seed": 151207,
+   "T": 3000
+  },
+  "torus-3d-n48-s151211": {
+   "space": "torus",
+   "dim": 3,
+   "n": 48,
+   "seed": 151211,
+   "T": 3000
+  },
+  "torus-3d-n48-s151213": {
+   "space": "torus",
+   "dim": 3,
+   "n": 48,
+   "seed": 151213,
+   "T": 3000
+  },
+  "torus-3d-n48-s151217": {
+   "space": "torus",
+   "dim": 3,
+   "n": 48,
+   "seed": 151217,
+   "T": 3000
+  },
+  "torus-3d-n48-s151219": {
+   "space": "torus",
+   "dim": 3,
+   "n": 48,
+   "seed": 151219,
+   "T": 3000
+  },
+  "torus-3d-n48-s151223": {
+   "space": "torus",
+   "dim": 3,
+   "n": 48,
+   "seed": 151223,
+   "T": 3000
+  },
+  "torus-3d-n48-s151229": {
+   "space": "torus",
+   "dim": 3,
+   "n": 48,
+   "seed": 151229,
+   "T": 3000
+  },
+  "box-3d-n48-s151201": {
+   "space": "box",
+   "dim": 3,
+   "n": 48,
+   "seed": 151201,
+   "T": 3000
+  },
+  "box-3d-n48-s151207": {
+   "space": "box",
+   "dim": 3,
+   "n": 48,
+   "seed": 151207,
+   "T": 3000
+  },
+  "box-3d-n48-s151211": {
+   "space": "box",
+   "dim": 3,
+   "n": 48,
+   "seed": 151211,
+   "T": 3000
+  },
+  "box-3d-n48-s151213": {
+   "space": "box",
+   "dim": 3,
+   "n": 48,
+   "seed": 151213,
+   "T": 3000
+  },
+  "box-3d-n48-s151217": {
+   "space": "box",
+   "dim": 3,
+   "n": 48,
+   "seed": 151217,
+   "T": 3000
+  },
+  "box-3d-n48-s151219": {
+   "space": "box",
+   "dim": 3,
+   "n": 48,
+   "seed": 151219,
+   "T": 3000
+  },
+  "box-3d-n48-s151223": {
+   "space": "box",
+   "dim": 3,
+   "n": 48,
+   "seed": 151223,
+   "T": 3000
+  },
+  "box-3d-n48-s151229": {
+   "space": "box",
+   "dim": 3,
+   "n": 48,
+   "seed": 151229,
+   "T": 3000
+  },
+  "torus-2d-n256-s151201": {
+   "space": "torus",
+   "dim": 2,
+   "n": 256,
+   "seed": 151201,
+   "T": 3000
+  },
+  "torus-2d-n256-s151207": {
+   "space": "torus",
+   "dim": 2,
+   "n": 256,
+   "seed": 151207,
+   "T": 3000
+  },
+  "torus-2d-n256-s151211": {
+   "space": "torus",
+   "dim": 2,
+   "n": 256,
+   "seed": 151211,
+   "T": 3000
+  },
+  "torus-2d-n256-s151213": {
+   "space": "torus",
+   "dim": 2,
+   "n": 256,
+   "seed": 151213,
+   "T": 3000
+  },
+  "torus-2d-n256-s151217": {
+   "space": "torus",
+   "dim": 2,
+   "n": 256,
+   "seed": 151217,
+   "T": 3000
+  },
+  "torus-2d-n256-s151219": {
+   "space": "torus",
+   "dim": 2,
+   "n": 256,
+   "seed": 151219,
+   "T": 3000
+  },
+  "torus-2d-n256-s151223": {
+   "space": "torus",
+   "dim": 2,
+   "n": 256,
+   "seed": 151223,
+   "T": 3000
+  },
+  "torus-2d-n256-s151229": {
+   "space": "torus",
+   "dim": 2,
+   "n": 256,
+   "seed": 151229,
+   "T": 3000
+  },
+  "box-2d-n256-s151201": {
+   "space": "box",
+   "dim": 2,
+   "n": 256,
+   "seed": 151201,
+   "T": 3000
+  },
+  "box-2d-n256-s151207": {
+   "space": "box",
+   "dim": 2,
+   "n": 256,
+   "seed": 151207,
+   "T": 3000
+  },
+  "box-2d-n256-s151211": {
+   "space": "box",
+   "dim": 2,
+   "n": 256,
+   "seed": 151211,
+   "T": 3000
+  },
+  "box-2d-n256-s151213": {
+   "space": "box",
+   "dim": 2,
+   "n": 256,
+   "seed": 151213,
+   "T": 3000
+  },
+  "box-2d-n256-s151217": {
+   "space": "box",
+   "dim": 2,
+   "n": 256,
+   "seed": 151217,
+   "T": 3000
+  },
+  "box-2d-n256-s151219": {
+   "space": "box",
+   "dim": 2,
+   "n": 256,
+   "seed": 151219,
+   "T": 3000
+  },
+  "box-2d-n256-s151223": {
+   "space": "box",
+   "dim": 2,
+   "n": 256,
+   "seed": 151223,
+   "T": 3000
+  },
+  "box-2d-n256-s151229": {
+   "space": "box",
+   "dim": 2,
+   "n": 256,
+   "seed": 151229,
+   "T": 3000
+  },
+  "torus-3d-n64-s151201": {
+   "space": "torus",
+   "dim": 3,
+   "n": 64,
+   "seed": 151201,
+   "T": 3000
+  },
+  "torus-3d-n64-s151207": {
+   "space": "torus",
+   "dim": 3,
+   "n": 64,
+   "seed": 151207,
+   "T": 3000
+  },
+  "box-3d-n64-s151201": {
+   "space": "box",
+   "dim": 3,
+   "n": 64,
+   "seed": 151201,
+   "T": 3000
+  },
+  "box-3d-n64-s151207": {
+   "space": "box",
+   "dim": 3,
+   "n": 64,
+   "seed": 151207,
+   "T": 3000
+  }
+ }
+}
