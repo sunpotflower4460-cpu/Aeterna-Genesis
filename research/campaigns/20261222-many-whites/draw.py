@@ -28,6 +28,13 @@ def cast(f, ax, half, px=420):
     return ok, .3 + .7 * np.clip(-(G * L[:, None, None]).sum(0), 0, 1)
 
 
+def near(f, ax, half, px=420):
+    """how near the first thing a ray meets is (inf = nothing)"""
+    ax = ax / np.linalg.norm(ax); u = np.cross(ax, [0, 0, 1.] if abs(ax[2]) < .9 else [1., 0, 0]); u /= np.linalg.norm(u); v = np.cross(ax, u); c = (np.array(f.shape) - 1) / 2; F = np.pad(f, 1); g = np.linspace(-half, half, px); X, Y = np.meshgrid(g, g); R = np.linalg.norm(f.shape) / 2; depth = np.full(X.shape, np.inf)
+    for d in np.arange(-R, R, .5)[::-1]: depth[map_coordinates(F, [c[i] + X * u[i] + Y * v[i] - ax[i] * d + 1 for i in range(3)], order=1, mode="constant") > 100] = d
+    return depth
+
+
 if __name__ == "__main__":
     a2, a3, l2 = ld("a2"), ld("a3"), ld("long2"); show = [(a3, 3, "run B  t = 30"), (a3, 10, "run B  t = 100"), (a3, 30, "run B  t = 300"), (a2, 11, "run A  t = 110"), (a2, 30, "run A  t = 300"), (l2, 60, "run A  t = 1500")]
     fig, axs = plt.subplots(2, 3, figsize=(12, 8.5), facecolor=bg)
