@@ -75,3 +75,9 @@ python experiments/e018_membrane_vesicle/vessel_membrane.py    # 三腕＋相図
 python experiments/e018_membrane_vesicle/membrane_vesicle.py   # 空間膜小胞（駆動で生・切ると溶ける）
 pytest tests/test_e018.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+「駆動なし」の計算には漏れも入っていない。縮むのは漏れではなく表面の丸まり。しずくは最初から円盤として置いてある。
+
+→ 「自然にできた」「漏れで縮む」とは言わない。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

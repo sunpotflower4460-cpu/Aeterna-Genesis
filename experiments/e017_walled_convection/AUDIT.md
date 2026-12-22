@@ -67,3 +67,9 @@ python experiments/e017_walled_convection/rb_linear_stability.py  # Ra_c(no-slip
 python experiments/e017_walled_convection/rb_dns.py               # 壁つき DNS: Nu(Ra), 内部 delivery
 pytest tests/test_e017.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+Ra=2500 の Nu=1.012 は計算の途中の値。2 倍の時間まで回すと 1.471 で止まる。
+
+→ 対流の始まる条件は変わらない。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

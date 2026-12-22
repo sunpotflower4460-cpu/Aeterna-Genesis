@@ -48,3 +48,9 @@ GREEN（＝負の結果を主張するゲート）: `both_baselines_alive`／`NE
 python experiments/e045_field_endogenous/endogenous.py --quick --no-write
 pytest tests/test_e045.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+混み具合に自分自身が入るので、罰がいつも上限に張りつき（使われた場所の 100%）、「自分で作るニッチ」ではなく一様な環境になっていた。「強い罰」も一様で、絶滅するのは一様な環境でも同じ。
+
+→ **この仮説は、元の計算では試されていない**。罰を弱くした追試（1 条件・3 本）でも多様性は増えなかった。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

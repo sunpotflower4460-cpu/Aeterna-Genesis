@@ -94,3 +94,9 @@ python experiments/e003_gpe_vortex_ring/run.py            # 基準（result.json
 python experiments/e003_gpe_vortex_ring/robustness.py     # 監査6：R スイープ
 pytest tests/test_e003.py                                 # e003回帰＋3D core/断面追尾
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+速さが理論の 0.63 倍しか出ない理由を「粗い芯」と説明していたが、ちがう。置いた位相が箱の端でつながっておらず、端に余分な膜ができていた。端でつながる位相を置くと速さは 0.214（理論 0.206）。元の置き方では 0.138。
+
+→ 輪が自分で進むという結論は強まる。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

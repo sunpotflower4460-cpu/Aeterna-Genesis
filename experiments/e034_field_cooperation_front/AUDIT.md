@@ -61,3 +61,9 @@ Nagumo/Schlögl 理論と一致。混合は同じ反応の∇²除去版。
 python experiments/e034_field_cooperation_front/cooperation_front.py --quick --no-write
 pytest tests/test_e034.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+まぜた対照は平均 0.2 から、空間ありは平均 0.5 から始まっている。まぜた側も 0.5 から始めると、協力が広がって 1 になる。
+
+→ 対照は公平でない。ただし空間の 20% だけを協力にしても広がるので、空間の効果は残る。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

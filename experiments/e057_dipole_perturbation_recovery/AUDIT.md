@@ -74,3 +74,9 @@ python experiments/e057_dipole_perturbation_recovery/dipole_perturbation_recover
 python experiments/e057_dipole_perturbation_recovery/dipole_perturbation_recovery.py --quick    # smoke
 pytest tests/test_e057_dipole_perturbation_recovery.py -q
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+「70% が回復、30% が壊れる」は測れていない。(1) 「回復」は 2 つの渦がそれぞれ残ることしか見ておらず、ペアかどうかを確かめていない。突いた瞬間の間隔は 9〜21 マスで、10 組中 4 組はもう互いの最近傍ではない。(2) 「壊れた」3 本（1801、1802、1805）は、突いたノイズが作った別の渦を追ってしまったもの。元の渦は 3 本とも最後まで残る。(3) 1803、1808、1809 はペアが箱の端をまたぎ、中点を単純に平均したので、突いた場所が渦から 36〜40 マス離れていた。
+
+→ **レベル 4 の証拠ではない**。言えるのは、近くを突いた 7 本すべてで、2 つの渦が突かない場合の位置から 1.4 マス以内に残ったこと。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

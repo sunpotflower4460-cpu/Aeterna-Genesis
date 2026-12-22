@@ -69,3 +69,9 @@ python experiments/e011_defect_chemistry/x_pair_binding.py        # ± v·d / ++
 python experiments/e011_defect_chemistry/finite_T_dissociation.py # 寿命 vs T（熱解離）
 pytest tests/test_e011.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+v·d=0.67 は動き始めの 12 時間だけの値。t>12 では 0.96〜1.10 で、理論の 1 と合う。
+
+→ ペアの法則は残り、むしろよく合う。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

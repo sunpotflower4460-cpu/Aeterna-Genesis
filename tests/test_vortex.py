@@ -109,3 +109,21 @@ def test_track_two_vortices_no_dual_selection_of_one_core():
     psi = _imprint(L, +1, (63.5, 63.5))
     res = vortex.track_two_vortices(psi, [(62.5, 63.5), (64.5, 63.5)], [+1, +1], window=8)
     assert sum(r is not None for r in res) == 1
+
+
+def test_periodic_search_finds_the_vortices_on_the_seam():
+    """On a periodic box the charges sum to zero; the default search misses the seam row and column."""
+    rng = np.random.default_rng(0)
+    L = 48
+    k = 2 * np.pi * np.fft.fftfreq(L)
+    damp = np.exp(-(k[:, None] ** 2 + k[None, :] ** 2) * 9.0)
+    missed = 0
+    for _ in range(6):
+        z = np.fft.ifft2(np.fft.fft2(rng.normal(size=(L, L)) + 1j * rng.normal(size=(L, L))) * damp)
+        every = vortex.find_vortices(z, periodic=True)
+        assert sum(c["charge"] for c in every) == 0
+        rolled = vortex.find_vortices(np.roll(z, (11, 29), (0, 1)), periodic=True)
+        key = lambda cs, a, b: sorted((round((c["x"] - a) % L, 6) % L, round((c["y"] - b) % L, 6) % L, c["charge"]) for c in cs)
+        assert np.allclose(key(every, 0, 0), key(rolled, 11, 29))
+        missed += len(every) - len(vortex.find_vortices(z))
+    assert missed > 0

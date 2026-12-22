@@ -57,3 +57,9 @@ python experiments/e055_dipole_survival_time/dipole_survival_time.py            
 python experiments/e055_dipole_survival_time/dipole_survival_time.py --quick    # smoke
 pytest tests/test_e055_dipole_survival_time.py tests/test_level3_motion.py -q
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+渦の検出が箱の端の 1 列を見ていない。端も見ると、10 本中 5 本で最長の寿命が伸びる（151→212、157→237 など）。
+
+→ 最長 358 は同じ。「142〜202 のせまい帯」は取り下げ。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

@@ -96,3 +96,9 @@ python experiments/e058_dipole_survival_km/dipole_survival_km.py            # fu
 python experiments/e058_dipole_survival_km/dipole_survival_km.py --quick    # smoke
 pytest tests/test_e058_dipole_survival_km.py tests/test_vortex_tracking_v2.py tests/test_dipole_episodes.py tests/test_survival_analysis.py -q
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+渦の検出が箱の端の 1 列を見ていないので、43% のコマで渦の符号の合計が 0 にならない（つながった箱ではありえない）。端も見ると、寿命の中央値は 62→66、平均は 57.8→66.3、打ち切りは 14.8→17.4%。
+
+→ 数は変わるが、形は同じ。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

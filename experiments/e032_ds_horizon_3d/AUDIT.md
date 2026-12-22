@@ -46,3 +46,9 @@ GREEN gates: `area_law_holds_2plus1`（数が切り口幅に線形、R²>0.85）
 python experiments/e032_ds_horizon_3d/horizon_3d.py --quick --no-write
 pytest tests/test_e032.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+切り口は線なので、数の係数は密度の 1/3 乗で増えるのが普通。密度 9 倍なら 2.08 倍になり、「1.3 倍を超えたら異常」という関門は正しくない。1/3 乗で割っても 7.9→11.0→15.2 と 1.9 倍ずれる。
+
+→ 係数がずれることは残る。大きさは 4.0 倍ではなく 1.9 倍。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

@@ -66,3 +66,9 @@ GREEN gates: `ecological_cooperation_persists_in_pure_PDE`（frac>0.3・密度>0
 python experiments/e037_ecological_pgg/ecological_pgg.py --quick --no-write
 pytest tests/test_e037.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+引用した利得の式の、1 人だけのとき賭けが成り立たない項が抜けている。入れると協力の割合は 0.465→0.415、密度は 0.136→0.077。
+
+→ 協力が残ることは変わらない。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

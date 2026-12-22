@@ -48,3 +48,9 @@ python experiments/e056_dipole_survival_saturation/dipole_survival_saturation.py
 python experiments/e056_dipole_survival_saturation/dipole_survival_saturation.py --quick    # smoke
 pytest tests/test_e056_dipole_survival_saturation.py -q
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+e055 と同じ検出を使う（端の 1 列を見ていない）。この実験は再計算していない。
+
+→ 数字は未確認として扱う。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

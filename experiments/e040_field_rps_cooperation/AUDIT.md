@@ -46,3 +46,9 @@ GREEN gates: `cooperation_persists_as_spirals`／`spatial_spiral_pattern`（協�
 python experiments/e040_field_rps_cooperation/rps_cooperation.py --quick --no-write
 pytest tests/test_e040.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+「まぜると 5 回中 5 回崩れる」は、同じ計算を 5 回数えたもの（乱数を使っていない）。
+
+→ 点検役の計算では、別々の出発点 200 個のうち 98% が崩れ、結論は残る。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

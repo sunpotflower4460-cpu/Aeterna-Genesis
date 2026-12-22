@@ -45,3 +45,9 @@ GREEN gates: `raw_action_fluctuation_dominated`（生 std が N で 2× 超に�
 python experiments/e031_causal_action_smearing/smearing.py --quick --no-write
 pytest tests/test_e031.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+ならした作用に係数 ε=0.15 が抜けている（文献の式は記憶による。未確認）。また、ならした揺らぎも点の数とともに、元と同じ速さで増える（3.7 倍と 3.5 倍）。
+
+→ 「揺らぎを抑える」ではなく「一定倍に小さくする」。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

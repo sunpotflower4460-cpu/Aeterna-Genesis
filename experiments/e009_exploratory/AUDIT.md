@@ -63,3 +63,9 @@ python experiments/e009_exploratory/x2_seed_growth.py        # 複製・枝分�
 python experiments/e009_exploratory/open_menu.py             # 普遍性・欠陥化学
 pytest tests/test_e009.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+open2：「引き合うからペアになる（p<0.003）」は言えない。力も時間変化もない、なめらかな乱数の場でも同じ結果になる（9 回中 9 回 p=0）。x1：芯の体積 2368→931 の大半は箱の端の膜で（最初の 2368 マスのうち 2174 が端から 5 マス以内）、1 本の輪でも、からんでいない 2 本でも減る。
+
+→ **「引力による束縛」「からんだ輪が縮む」は取り下げ**。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

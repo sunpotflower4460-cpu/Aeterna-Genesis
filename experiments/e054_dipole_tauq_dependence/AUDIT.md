@@ -46,3 +46,9 @@ python experiments/e054_dipole_tauq_dependence/dipole_tauq_dependence.py        
 python experiments/e054_dipole_tauq_dependence/dipole_tauq_dependence.py --quick    # smoke
 pytest tests/test_e054_dipole_tauq_dependence.py -q
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+e052・e053 と同じ速さの式（1/(2d)、正しくは 1/d）と、同じ判定を使う。この実験は再計算していない。
+
+→ e053 の訂正を参照。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

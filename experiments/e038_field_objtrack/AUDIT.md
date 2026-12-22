@@ -57,3 +57,9 @@ GREEN gates: `de_novo_continuous_adaptation`（0.2 播種→>0.6）／`trait_sta
 python experiments/e038_field_objtrack/objtrack.py --quick --no-write
 pytest tests/test_e038.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+「動く目標を追えた（遅れ 0.237）」は、何も追わず 0.5 のままでも 0.250 になる。目標との相関は 0.42。
+
+→ **動く目標を追えたとは言えない**。低い値から登る結果は影響なし。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

@@ -34,7 +34,10 @@ def winding_field(psi):
 
 
 def is_circulation_quantized(psi, tol=1e-6):
-    """True if every plaquette winding is within tol of an integer."""
+    """True if every plaquette winding is within tol of an integer.
+
+    This holds for ANY field, white noise included: wrapped differences around a closed square always sum to a multiple
+    of 2 pi. It checks the arithmetic, not the physics (noted 2026-12-22)."""
     w = winding_field(psi)
     return bool(np.all(np.abs(w - np.rint(w)) < tol))
 
@@ -71,25 +74,41 @@ def _refine_core(psi, i, j, half=2):
     return cx, cy
 
 
-def find_vortices(psi, V=None, mu=None, bulk_factor=0.8, refine=True):
+def find_vortices(psi, V=None, mu=None, bulk_factor=0.8, refine=True, periodic=False):
     """Return a list of cores: [{'x','y','charge'}], measured from the field.
 
     If V and mu are given, only plaquettes with average V < bulk_factor*mu are
     kept (bulk-only), which removes spurious windings in the dilute halo.
+
+    periodic=True also looks at the plaquettes across the edges of a periodic box; positions are then in [0, L). Without
+    it a vortex on the seam is missed and the charges need not sum to zero. The default stays False so that the stored
+    e052-e058 results can be reproduced (docs/CORRECTIONS_2026-12-22.md); use True for anything new in a periodic box.
     """
+    if periodic:
+        pad, shape = 4, psi.shape
+        big = np.pad(psi, pad, mode="wrap")
+        Vb = None if V is None else np.pad(V, pad, mode="wrap")
+        out = []
+        for i, j, c in _cores(big, Vb, mu, bulk_factor):
+            if pad <= i < pad + shape[0] and pad <= j < pad + shape[1]:
+                x, y = _refine_core(big, i, j) if refine else (i + 0.5, j + 0.5)
+                out.append({"x": (x - pad) % shape[0], "y": (y - pad) % shape[1], "charge": c})
+        return out
+    cores = []
+    for i, j, c in _cores(psi, V, mu, bulk_factor):
+        x, y = _refine_core(psi, i, j) if refine else (i + 0.5, j + 0.5)
+        cores.append({"x": x, "y": y, "charge": c})
+    return cores
+
+
+def _cores(psi, V, mu, bulk_factor):
+    """(i, j, charge) of every plaquette with nonzero winding (bulk only if V and mu are given)."""
     w = winding_field(psi)
     charges = np.rint(w).astype(int)
     mask = charges != 0
     if V is not None and mu is not None:
         mask &= _plaquette_potential(V) < bulk_factor * mu
-    cores = []
-    for i, j in np.argwhere(mask):
-        if refine:
-            x, y = _refine_core(psi, int(i), int(j))
-        else:
-            x, y = i + 0.5, j + 0.5
-        cores.append({"x": x, "y": y, "charge": int(charges[i, j])})
-    return cores
+    return [(int(i), int(j), int(charges[i, j])) for i, j in np.argwhere(mask)]
 
 
 def track_single_vortex(psi, V, mu, center, prev=None, bulk_factor=0.8):

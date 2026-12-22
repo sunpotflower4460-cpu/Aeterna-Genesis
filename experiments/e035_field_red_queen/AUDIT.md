@@ -69,3 +69,9 @@ Rosenzweig-MacArthur 富栄養化のパラドクスは**超臨界 Hopf**（super
 python experiments/e035_field_red_queen/red_queen.py --quick --no-write
 pytest tests/test_e035.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+計算が短く、振幅が落ち着く前の値だった。長く回すと K=0.65/0.75/1.15 で 0/0.292/0.962（元は 0.053/0.137/0.757）。
+
+→ ホップ分岐の位置（式から出した 0.700）は正しい。振幅から出した 0.706 との一致は証拠にしない。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

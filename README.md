@@ -45,6 +45,8 @@
 
 ## モジュール一覧
 
+> **2026-12-22 の点検で、12 件の結論が変わった。** 引用の前に [`CORRECTIONS_2026-12-22.md`](docs/CORRECTIONS_2026-12-22.md) を見ること。
+
 | モジュール | 問い | STATUS | tier | A/B |
 |---|---|---|---|---|
 | [e001 GPE 渦の歳差](experiments/e001_gpe_vortex_precession/) | トラップ中の渦は場の方程式だけから歳差するか | **GREEN** | measured | (A) |

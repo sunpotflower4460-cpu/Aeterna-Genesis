@@ -85,3 +85,9 @@ pytest tests/test_e047_sphere_to_torus.py -q                          # V0/V1 un
 
 - Not claimed: that a hole opens on its own (S1/E2), that this is emergence (E), dynamic genus transition,
   or grid/`ε/R` convergence of `K*`. Those are F2/F3 and are deferred pending review.
+
+## 訂正メモ（2026-12-22 の点検）
+
+AUDIT の K*≈0.32 は、保存データでは 0.262。
+
+→ 保存データの値を使う。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

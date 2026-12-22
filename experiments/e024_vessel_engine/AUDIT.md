@@ -78,3 +78,9 @@ python experiments/e024_vessel_engine/motor.py --quick --no-write
 python experiments/e024_vessel_engine/vessel_motor.py --quick --no-write
 pytest tests/test_e024.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+第2・3段の回転子は、一定の力で押されている。ラチェットの形をなくしても回り（0.643、ありでは 0.558）、器も同じだけ保たれる。逆向きの形でも同じ向きに回る。
+
+→ **「ラチェットが器のエンジン」は取り下げ**。第1段（ratchet）は影響なし。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

@@ -46,3 +46,9 @@ GREEN gates: `division_fills_field`（occupied>0.25）／`cells_adapt_to_local_o
 python experiments/e043_field_universe/universe.py --quick --no-write
 pytest tests/test_e043.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+AUDIT の対比 約 0.47 は、保存データでは 0.651。
+
+→ 保存データの値を使う。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

@@ -62,3 +62,9 @@ Cahn-Hilliard/Flory-Huggins 理論と一致。
 python experiments/e033_field_division_of_labor/field_division.py --quick --no-write
 pytest tests/test_e033.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+χ=3.5 の行だけ時間の刻みが粗く、量が保存していない（0.500→0.487）。刻みを 1/4 にすると、秩序の値は 0.381→0.421（L=64）。
+
+→ χ≤3 の行と判定は変わらない。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

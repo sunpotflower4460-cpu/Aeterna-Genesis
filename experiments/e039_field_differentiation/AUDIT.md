@@ -59,3 +59,9 @@ Turing パターンは**入れていない**（一様状態から自己組織）
 python experiments/e039_field_differentiation/differentiation.py --quick --no-write
 pytest tests/test_e039.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+箱の左右がつながっているので、左端の源が右からも届く。並びは A→B→C ではなく A13 B17 C63 B17 A10。壁で閉じると A13 B17 C90 と正しく並ぶ。
+
+→ 壁のある場合だけ、三色の順番は成り立つ。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

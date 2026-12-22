@@ -56,3 +56,9 @@ python experiments/e021_self_receiver/self_receiver.py --quick --no-write
 python experiments/e021_self_receiver/vessel_alive.py --quick --no-write
 pytest tests/test_e021.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+第2段の「反対の渦が近いと消える、遠いと残る」の境目は、計算を t=50 で止めたため。距離 20 は t=120、30 は t=340 までに消える。
+
+→ 境目の距離は取り下げ。第1段は影響なし。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

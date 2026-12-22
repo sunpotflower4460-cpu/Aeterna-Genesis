@@ -75,3 +75,9 @@ python experiments/e013_vessel_content/rayleigh_benard.py  # 自己組織対流�
 python experiments/e013_vessel_content/robustness.py       # Pe/k/m/nroll スイープ
 pytest tests/test_e013.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+温度と流れは箱の長さ 2π、栄養と生き物は長さ 48 で計算していた。栄養の広がりが約 58 倍、運ばれる速さが約 7.6 倍弱い。ものさしをそろえると、中央の栄養は Ra=10/100/300 で 0.216/0.321/0.271（元は 0/0.231/0.222）。
+
+→ **「対流がないと中は飢える」は消える**。対流が自分で始まることは残る。流れを手で与えた第1段は別計算で影響なし。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

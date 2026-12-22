@@ -46,3 +46,9 @@ GREEN gates: `cooperation_persists_with_public_good`（>0.5）／`control_no_ben
 python experiments/e044_field_unification/unification.py --quick --no-write
 pytest tests/test_e044.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+協力者は自分の出した公共財を自分でも受け取るので、強いジレンマではない。分け合いをなくしても協力は 0.80〜0.83 残る（元は 0.90、自分を除くと 0.84〜0.86、全体で平均すると 0.27〜0.34、利益なしで 0.24〜0.31）。
+
+→ 局所のまとまりで協力が残ることは言える。公共財の分け合いが原因とは言えない。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

@@ -58,3 +58,9 @@ python experiments/e028_topological_memory/memory.py --quick --no-write
 python experiments/e028_topological_memory/ring.py --quick --no-write
 pytest tests/test_e028.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+ならす計算の引き戻す力が、報告したエネルギーから出る力の半分（`2β`、正しくは `4β`）。最低の状態ではなく少しずれた形で止まる。
+
+→ 巻き数の受け渡しは残る。エネルギーの値は約 1〜2% ずれる見積もり（再計算はしていない）。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)

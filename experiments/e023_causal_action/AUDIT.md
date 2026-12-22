@@ -60,3 +60,9 @@ python experiments/e023_causal_action/order_time.py --quick --no-write
 python experiments/e023_causal_action/directed_vs_undirected.py --quick --no-write
 pytest tests/test_e023.py
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+
+向きありは次元、向きなしは「何歩で届くか」と、ちがう量を比べていた。向きありでも 1 歩で未来全部に届くので、「向きを捨てるとぐちゃぐちゃになる」は比べ方で決まっている。直接のつながりだけにすると、向きなしでも約 4〜5 歩かかる。次元 2 になるのも縦横が同じ箱だけで、縦横比 0.5/2 では 2.7/1.5。
+
+→ **向きが時空を作る、の証拠にしない**。順序から時間を読む order_time は影響なし。元のコードと結果のデータは書き換えていない。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)
