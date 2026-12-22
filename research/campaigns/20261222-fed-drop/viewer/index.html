@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>しずくから生まれる輪</title>
+<meta name="claude:search" content="An interactive 3D viewer of a physics simulation, in Japanese. Three small glowing lights float in the dark: tap one to fly in and watch a drop of superfluid grow a hole and become a torus (doughnut), with the surrounding flow, the vortex core and a cutaway view. Rotate by dragging, pinch to zoom, scrub time.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#eef7f4;--soft:#a9c4c2;--deep:#02060a;--teal:#4ecdc4;--ember:#ff8a4c}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--deep);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+h1{font-size:clamp(27px,5vw,44px);line-height:1.15;margin:0;font-weight:700}
+#top{position:fixed;left:0;right:0;top:0;padding:20px max(16px,4vw);pointer-events:none}
+#top p{margin:6px 0 0;color:var(--soft);max-width:34em}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.seed{position:fixed;transform:translate(-50%,0);width:190px;padding:6px;text-align:center;line-height:1.35;text-shadow:0 0 8px #000}
+.seed b{display:block;font-size:18px}.seed span{color:var(--soft);font-size:14px}
+#one{position:fixed;inset:0;pointer-events:none}#one>*{pointer-events:auto}
+#back{position:absolute;left:max(8px,3vw);top:12px;padding:0 14px;border-radius:22px;background:#0d2027cc}
+#say{position:absolute;left:0;right:0;top:64px;padding:0 max(16px,4vw) 24px;background:linear-gradient(#02060ab0,#02060a00);pointer-events:none;text-shadow:0 0 10px #000}
+#say b{display:block;font-size:clamp(21px,4vw,30px);line-height:1.3}#say span{color:var(--soft);display:block;max-width:30em}
+#low{position:absolute;left:0;right:0;bottom:0;padding:10px max(12px,4vw) 14px;background:linear-gradient(#02060a00,#02060ae0 30%)}
+#bar{display:flex;gap:12px;align-items:center;max-width:900px;margin:auto}
+#play{width:48px;height:48px;border-radius:50%;background:var(--teal);color:#02211f;font-weight:700;flex:none}
+#time{flex:1;height:44px;accent-color:var(--teal);margin:0}
+#opts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px}
+#opts button{padding:0 14px;border-radius:22px;background:#0d2027cc;font-size:15px}
+#opts button[aria-pressed=true]{background:#d9f5ef;color:#06302d}
+#about{position:fixed;right:max(8px,3vw);top:12px;padding:0 14px;border-radius:22px;background:#0d2027cc}
+dialog{background:#0b1a20;color:var(--ink);border:0;border-radius:18px;max-width:min(560px,calc(100vw - 24px));max-height:86vh;padding:20px 22px}
+dialog::backdrop{background:#000a}dialog h2{font-size:21px;margin:0 0 6px}dialog h3{font-size:17px;margin:14px 0 2px}dialog p{margin:0}
+dialog button{background:var(--teal);color:#02211f;border-radius:22px;padding:0 20px;margin-top:16px}
+#wait{position:fixed;inset:auto 0 24px;text-align:center;color:var(--soft)}
+@media(max-width:560px){#top{padding-top:64px}.seed{width:150px}}
+</style></head><body>
+<canvas id="c" aria-label="しずくとまわりの流れの3D表示"></canvas>
+<div id="top"><h1>しずくから生まれる輪</h1><p>光をタップすると、中へ入れます。</p></div>
+<div id="seeds" hidden></div>
+<button id="about">これは何？</button>
+<div id="one" hidden><button id="back">もどる</button>
+<div id="say" aria-live="polite"><b></b><span></span></div>
+<div id="low"><div id="bar"><button id="play" aria-label="とめる">Ⅱ</button><input id="time" type="range" min="0" max="1000" aria-label="時間"></div>
+<div id="opts"><button id="v0">外から</button><button id="v1">透かす</button><button id="v2">切って中を見る</button><button id="v3">輪に近づく</button><button id="flow">流れ</button><button id="core">渦の芯</button></div></div></div>
+<p id="wait">計算の記録を読んでいます… <span id="pct">0</span>%</p>
+<dialog id="info"><h2>計算の記録を、そのまま立体にしています</h2>
+<p>混ざらない2つの流体の計算です。形も流れも、手で描いたものではありません。1本ずつの記録です。</p>
+<h3>こちらで置いたもの</h3><p>丸いしずく1つ、風、餌（しずくが増えられる条件）、わずかなゆらぎ。風と餌の強さは、変化が多いものを選んでいます。</p>
+<h3>計算から出たもの</h3><p>円盤への変化、渦の輪、穴、玉との分かれ、2つ目の穴。</p>
+<h3>見やすくするためのもの</h3><p>色と光。立体は、軸のまわりの平均から作っています<span id="un"></span>。表面は、しずくの濃さが0.3になる所です（いちばん濃い所は約1）。流れの粒は、計算した速さで動く目印です。渦の芯の線は、計算の格子のギザギザを少しならしています。カメラは、しずくや輪といっしょに動きます。</p>
+<h3>まだ言えないこと</h3><p>輪は広がり続けています。箱の端に近づく直前で終わるので、その先に生き続けるかは分かりません。輪そのものは分裂していません。</p>
+<button id="close">とじる</button></dialog>
+<script>{
+const $=i=>document.getElementById(i),cv=$('c'),gl=cv.getContext('webgl2',{antialias:false,alpha:false});
+const NZ=128,NR=64,calmed=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ORDER=['none','fed','calm'];
+const INFO={
+ fed:{name:'風と餌がある',sub:'輪と玉に分かれる',home:184,say:[
+  [0,'丸いしずく','動かないしずくに、風が当たりはじめます。'],[56,'つぶれて円盤に','風に押されて、平たくなっていきます。'],
+  [120,'ふちに、渦の輪','まだ穴はありません。目に見えない渦が、先に輪になっています。「渦の芯」で見えます。'],
+  [164,'穴があいた','輪と、まん中の玉に分かれました。'],[184,'輪が広がる','輪のまわりを流れが回り、輪は外へ広がります。玉は先へ進みます。'],
+  [300,'玉にも穴があいた','2つ目の輪です。上のほうに見えます。'],[332,'ここまで','輪が箱の端に近づくので、ここで終わります。']]},
+ none:{name:'風だけ',sub:'1つの輪になる',home:152,say:[
+  [0,'丸いしずく','風は同じ。餌はなく、しずくの量は増えません。'],[48,'つぶれて円盤に','風に押されて、平たくなっていきます。'],
+  [132,'穴があいた','物質がぜんぶ輪になりました。玉は残りません。'],[160,'細い輪が広がる','量が増えないので、広がるほど細くなります。'],[320,'ここまで','輪が箱の端に近づくので、ここで終わります。']]},
+ calm:{name:'餌だけ',sub:'丸いまま大きくなる',home:160,say:[
+  [0,'丸いしずく','餌はありますが、風がありません。'],[60,'丸いまま育つ','大きくなるだけで、穴も輪もできません。'],[312,'ここまで','輪ができるには、風が必要でした。']]}};
+const VS=`#version 300 es
+in vec3 p;uniform mat4 M;uniform vec3 C,H;out vec3 w;void main(){w=C+p*H;gl_Position=M*vec4(w,1.);}`;
+const FS=`#version 300 es
+precision highp float;in vec3 w;out vec4 o;
+uniform sampler2D A0;uniform mat4 M;uniform vec3 E,C,H,SH;uniform vec4 T0;uniform vec2 AS;uniform float mixf,see,cut,S;uniform vec3 O;
+float one(vec2 t,float r,float z){z=clamp(z,.5,127.5);return texture(A0,(t*vec2(128.,64.)+vec2(z+.5,clamp(r+.5,.5,63.5)))/AS).r*1.275;}
+float den(vec3 q){float r=length(q.xy);if(r>62.)return 0.;return mix(one(T0.xy,r,q.z+SH.x),one(T0.zw,r,q.z+SH.y),mixf);}
+bool gone(vec3 q){return cut>.5&&q.x>0.&&q.y<0.;}
+void main(){vec3 d=normalize(w-E),a=(C-H-E)/d,b=(C+H-E)/d,lo=min(a,b),hi=max(a,b);float t=max(max(lo.x,lo.y),max(lo.z,0.)),e=min(hi.x,min(hi.y,hi.z));
+ if(e<=t)discard;float n=84.,dt=(e-t)/n;t+=dt*fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5);
+ vec3 col=vec3(0);float al=0.,was=0.,dep=.99999,halo=0.;bool g0=true;
+ for(float i=0.;i<n;i++){vec3 q=(E+d*t-O)/S;bool g=gone(q);float v=g?0.:den(q);halo+=v>.02&&v<.3?v*dt/S:0.;
+  if(v>.3&&was<=.3&&al<.97){float x=t-dt,y=t;for(int k=0;k<6;k++){float m=.5*(x+y);vec3 u=(E+d*m-O)/S;if(!gone(u)&&den(u)>.3)y=m;else x=m;}
+   vec3 u=(E+d*y-O)/S;float h=.7;vec3 N;bool face=cut>.5&&(min(abs(u.x),abs(u.y))<.35)&&u.x>-.4&&u.y<.4&&den(u)>.34&&g0;
+   if(face){float c=clamp((den(u)-.3)/.8,0.,1.);vec3 s=mix(vec3(1.,.36,.16),vec3(1.,.93,.7),c);col+=(1.-al)*s;al=1.;}
+   else{N=-normalize(vec3(den(u+vec3(h,0,0))-den(u-vec3(h,0,0)),den(u+vec3(0,h,0))-den(u-vec3(0,h,0)),den(u+vec3(0,0,h))-den(u-vec3(0,0,h)))+1e-5);
+    float f=max(dot(N,-d),0.),l=max(dot(N,normalize(vec3(.35,-.45,.85))),0.),rim=pow(1.-f,2.4),k=max(dot(N,normalize(vec3(-.6,.5,-.3))),0.);
+    float sp=pow(max(dot(N,normalize(normalize(vec3(.35,-.45,.85))-d)),0.),48.);
+    vec3 s=mix(vec3(.30,.05,.07),vec3(1.,.52,.22),.18+.82*l)+k*vec3(.02,.22,.24)+rim*vec3(.30,.80,.76)+sp*vec3(1.,.9,.75)*.7;
+    float o1=see>.5?.34+.5*rim:1.;col+=(1.-al)*o1*s;al+=(1.-al)*o1;}
+   if(dep>.9999&&see<.5){vec4 c=M*vec4(E+d*y,1.);dep=.5+.5*c.z/c.w;}
+  }was=v;g0=g;if(al>.97)break;t+=dt;}
+ float hh=1.-exp(-halo*.10);col+=(1.-al)*hh*vec3(.16,.62,.58);if(al<.004&&hh<.004)discard;gl_FragDepth=dep;o=vec4(col,al);}`;
+const LV=`#version 300 es
+in vec3 p;in vec4 k;uniform mat4 M;out vec4 c;void main(){c=k;gl_Position=M*vec4(p,1.);}`;
+const LF=`#version 300 es
+precision mediump float;in vec4 c;out vec4 o;void main(){o=vec4(c.rgb*c.a,0.);}`;
+const BV=`#version 300 es
+in vec2 p;out vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
+const BF=`#version 300 es
+precision mediump float;in vec2 u;uniform sampler2D A0;out vec4 o;void main(){o=texture(A0,u);}`;
+const BG=`#version 300 es
+precision highp float;in vec2 u;uniform vec2 R;uniform vec3 X,Y,Z;out vec4 o;
+float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+void main(){vec3 d=normalize(Z+X*(u.x*2.-1.)+Y*(u.y*2.-1.)),c=vec3(.006,.018,.026)+vec3(.0,.05,.055)*exp(-3.*length((u-vec2(.5,.45))*vec2(1.,1.2)));
+ vec3 g=d*70.,i=floor(g);float s=h(i);if(s>.985){float r=length(fract(g)-.5);c+=vec3(.6,.85,.85)*smoothstep(.16,.0,r)*(s-.985)*45.;}o=vec4(c,1.);}`;
+function prog(v,f){const P=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(P,h)}gl.linkProgram(P);const U={};for(let i=0;i<gl.getProgramParameter(P,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(P,i).name;U[n]=gl.getUniformLocation(P,n)}return{P,U,a:n=>gl.getAttribLocation(P,n)}}
+const sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nor=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)},lerp=(a,b,f)=>a+(b-a)*f,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const fail=t=>{$('wait').hidden=false;$('wait').textContent=t};
+if(!gl)fail('この端末では3D（WebGL2）を表示できません。');else start().catch(e=>{console.error(e);fail('うまく読み込めませんでした。開き直してみてください。')});
+async function start(){
+ const got={};let total=0;const files=['data/meta.json',...ORDER.flatMap(k=>[`data/${k}-a.png`,`data/${k}-b.png`])];let done=0;
+ const load=async f=>{const r=await fetch(f);if(!r.ok)throw Error(f);const b=await r.blob();$('pct').textContent=Math.round(100*++done/files.length);return b};
+ const blobs=await Promise.all(files.map(load)),meta=JSON.parse(await blobs[0].text());
+ const vol=prog(VS,FS),lin=prog(LV,LF),blit=prog(BV,BF),bg=prog(BV,BG);
+ const cube=gl.createBuffer();{const v=[],q=(a,b,c,d)=>v.push(...a,...b,...c,...a,...c,...d),s=(x,y,z)=>[x,y,z];
+  q(s(-1,-1,-1),s(-1,1,-1),s(1,1,-1),s(1,-1,-1));q(s(-1,-1,1),s(1,-1,1),s(1,1,1),s(-1,1,1));q(s(-1,-1,-1),s(1,-1,-1),s(1,-1,1),s(-1,-1,1));q(s(-1,1,-1),s(-1,1,1),s(1,1,1),s(1,1,-1));q(s(-1,-1,-1),s(-1,-1,1),s(-1,1,1),s(-1,1,-1));q(s(1,-1,-1),s(1,1,-1),s(1,1,1),s(1,-1,1));
+  gl.bindBuffer(gl.ARRAY_BUFFER,cube);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW)}
+ const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const lbuf=gl.createBuffer();
+ const D={};
+ for(let i=0;i<3;i++){const k=ORDER[i],m=meta[k],im=[];
+  for(const b of[blobs[1+2*i],blobs[2+2*i]]){const bm=await createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0);im.push(x.getImageData(0,0,c.width,c.height))}
+  const W=im[0].width,Ht=im[0].height,n=m.frames,tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,W,Ht,0,gl.RGBA,gl.UNSIGNED_BYTE,im[0].data);
+  for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
+  /* camera path: the followed piece, smoothed in time */
+  const tr=m.frame.map(f=>f.track),sm=tr.map((_,j)=>{let s=0,w=0;for(let q=-6;q<=6;q++){const g=Math.exp(-q*q/12),a=j+q<0?2*tr[0]-tr[-j-q]:j+q>=n?2*tr[n-1]-tr[2*n-2-j-q]:tr[j+q];s+=g*a;w+=g}return s/w});
+  /* tile z of the camera centre in frame j */
+  const off=tr.map((v,j)=>64+m.frame[j].z+(sm[j]-v)),ext=[];
+  for(let j=0;j<n;j++){let r1=2,z0=127,z1=0;const x0=(j%m.cols)*NZ,y0=(j/m.cols|0)*NR;for(let r=0;r<NR;r++)for(let z=0;z<NZ;z++)if(im[0].data[4*((y0+r)*W+x0+z)]>16){r1=Math.max(r1,r);z0=Math.min(z0,z);z1=Math.max(z1,z)}ext.push([r1+2,z0-2-off[j],z1+2-off[j]])}
+  D[k]={k,m,W,H:Ht,n,tex,a:im[0].data,b:im[1].data,sm,off,ext,t:INFO[k].home/4,tmax:n-1}}
+ $('un').textContent=`（本当の形とのずれは、最大で物質の${Math.round(100*Math.max(...meta.fed.uneven))}%、いちばん細い「風だけ」の輪で${Math.round(100*Math.max(...meta.none.uneven))}%）`;
+ $('wait').hidden=true;
+ /* sample velocities (cells per time unit) at frame f of case d; z from the camera centre */
+ const samp=(d,arr,ch,j,r,z)=>{z+=d.off[j];if(z<0||z>126||r>62)return 0;const x=z|0,y=r|0,fx=z-x,fy=r-y,o=4*(((j/d.m.cols|0)*NR+y)*d.W+(j%d.m.cols)*NZ+x)+ch,w=4*d.W;return lerp(lerp(arr[o],arr[o+4],fx),lerp(arr[o+w],arr[o+w+4],fx),fy)};
+ const NP=innerWidth<700?900:1500,TL=9,parts=[];
+ const born=(d,q)=>{const e=d.ext[Math.min(d.n-1,Math.round(d.t))];q.in=q.i%5==0;for(let k=0;k<8;k++){q.r=Math.sqrt(Math.random())*Math.min(61,e[0]+9);q.z=lerp(Math.max(-40,e[1]-8),Math.min(55,e[2]+8),Math.random());if((samp(d,d.a,0,Math.round(d.t),q.r,q.z)>100)==q.in)break}q.h=Math.random()*6.283;q.age=0;q.life=6+Math.random()*26;q.tr=[]};
+ for(let i=0;i<NP;i++)parts.push({i,tr:[],life:0,age:1});
+ const step=(d,dt)=>{const j=clamp(Math.round(d.t),0,d.n-1),j2=Math.min(j+1,d.n-1),j0=Math.max(0,j2-1),vc=(d.sm[j2]-d.sm[j0])/4;
+  for(const q of parts){q.age+=dt;const rho=samp(d,d.a,0,j,q.r,q.z);if(q.age>q.life||q.r>61||(q.in?rho<70:rho>130)){born(d,q);continue}
+   const s=q.in?[d.b,0,d.b,1]:[d.a,1,d.a,2],vr=(samp(d,s[0],s[1],j,q.r,q.z)-128)/84,vz=(samp(d,s[2],s[3],j,q.r,q.z)-128)/84-vc;
+   q.r=Math.abs(q.r+vr*dt);q.z+=vz*dt;q.tr.unshift([q.r*Math.cos(q.h),q.r*Math.sin(q.h),q.z]);if(q.tr.length>TL)q.tr.pop()}};
+ /* the widest vortex line: mean radius and height from the camera centre */
+ const cor=(d,j)=>{let b=null;for(const[r,z]of d.m.frame[j].lines){const R=r.reduce((a,x)=>a+x)/48;if(!b||R>b[0])b=[R,64+z.reduce((a,x)=>a+x)/48-d.off[j]]}return b};
+ /* close view: the shape is held still, tracers in the cut plane move with the flow as seen from the vortex core */
+ const near=(d,dt)=>{const j=clamp(Math.round(d.t),0,d.n-1),c=cor(d,j);if(!c)return;let a=Math.max(0,j-3),b=Math.min(d.n-1,j+3);while(!cor(d,a))a++;const A=cor(d,a),B=cor(d,b),T=4*(b-a),vR=(B[0]-A[0])/T,vZ=(B[1]+d.sm[b]-A[1]-d.sm[a])/T;
+  for(const q of parts){if(q.i>=420)break;q.age+=dt;const g=Math.hypot(q.r-c[0],q.z-c[1]);if(q.age>q.life||!(g<20)||(q.in?samp(d,d.a,0,j,q.r,q.z)<70:samp(d,d.a,0,j,q.r,q.z)>130)){q.in=q.i%6==0;for(let k=0;k<12;k++){const h=Math.random()*6.283,w=q.in?Math.random()*5:3+Math.random()*13;q.r=c[0]+w*Math.cos(h);q.z=c[1]+w*Math.sin(h);if(q.r>0&&(samp(d,d.a,0,j,q.r,q.z)>100)==q.in)break}q.age=0;q.life=10+Math.random()*40;q.tr=[];continue}
+   const n=4;for(let k=0;k<n;k++){const s=q.in?[d.b,0,1]:[d.a,1,2],vr=(samp(d,s[0],s[1],j,q.r,q.z)-128)/84-vR,vz=(samp(d,s[0],s[2],j,q.r,q.z)-128)/84-vZ;q.r+=vr*dt/n;q.z+=vz*dt/n}
+   q.tr.unshift([q.r,-.4,q.z]);if(q.tr.length>TL*2)q.tr.pop()}};
+ let sel=null,view=0,flow=true,core=false,play=!calmed,yaw=.7,pitch=.5,zoom=1,fly=0,scale=1,last=0,slow=0;
+ const cam={at:[0,0,0],dist:300},place={};
+ const layout=()=>{const p=innerWidth<innerHeight*.95;place.none=p?[-.95,0,.95]:[-1,0,0];place.fed=p?[0,0,-.45]:[0,0,0];place.calm=p?[.95,0,.95]:[1,0,0];place.gap=p?56:112;place.dist=p?262:280};
+ const pos=k=>place[k].map(v=>v*place.gap);
+ const fb=gl.createFramebuffer(),ct=gl.createTexture(),db=gl.createRenderbuffer();let bw=0,bh=0;
+ const size=()=>{layout();const r=Math.min(devicePixelRatio||1,2),w=Math.round(innerWidth*r),h=Math.round(innerHeight*r);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
+  const q=Math.min(1,Math.sqrt(1.1e6/(w*h)))*scale;const W=Math.max(2,Math.round(w*q)),Hh=Math.max(2,Math.round(h*q));if(W==bw&&Hh==bh)return;bw=W;bh=Hh;
+  gl.bindTexture(gl.TEXTURE_2D,ct);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,bw,bh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
+  gl.bindRenderbuffer(gl.RENDERBUFFER,db);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,bw,bh);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,ct,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,db)};
+ const attr=(p,n,b,s,st,o)=>{const a=p.a(n);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,s,gl.FLOAT,false,st,o)};
+ function camera(){const F=1/Math.tan(.36),asp=bw/bh,dir=[Math.cos(pitch)*Math.cos(yaw),Math.cos(pitch)*Math.sin(yaw),Math.sin(pitch)],E=cam.at.map((v,i)=>v+dir[i]*cam.dist),z=dir,x=nor(cross([0,0,1],z)),y=cross(z,x),n=cam.dist*.02,f=cam.dist*6,a=F/Math.max(1,1),A=(f+n)/(n-f),B=2*f*n/(n-f);
+  const V=[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,E),-dot(y,E),-dot(z,E),1],k=Math.min(1,asp*1.15),sx=F*k/asp,sy=F*k,M=new Float32Array(16);
+  for(let c=0;c<4;c++){const[p,q,r,w]=V.slice(4*c,4*c+4);M[4*c]=p*sx;M[4*c+1]=q*sy;M[4*c+2]=r*A+w*B;M[4*c+3]=-r}
+  return{M,E,x,y,z,sx,sy}}
+ const proj=(C,p)=>{const m=C.M,w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];return[((m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w*.5+.5)*innerWidth,(.5-.5*(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w)*innerHeight]};
+ function volume(d,O,C){const j=clamp(Math.floor(d.t),0,d.n-1),j2=Math.min(j+1,d.n-1),f=d.t-j,e=d.ext[j],g=d.ext[j2],r=Math.min(63,Math.max(e[0],g[0])),z0=Math.min(e[1],g[1]),z1=Math.max(e[2],g[2]),U=vol.U;
+  gl.useProgram(vol.P);attr(vol,'p',cube,3,0,0);gl.uniformMatrix4fv(U.M,false,C.M);gl.uniform3fv(U.E,C.E);gl.uniform3f(U.C,O[0],O[1],O[2]+(z0+z1)/2);gl.uniform3f(U.H,r,r,(z1-z0)/2);gl.uniform3fv(U.O,O);gl.uniform1f(U.S,1);
+  gl.uniform3f(U.SH,d.off[j],d.off[j2],0);gl.uniform4f(U.T0,j%d.m.cols,j/d.m.cols|0,j2%d.m.cols,j2/d.m.cols|0);gl.uniform2f(U.AS,d.W,d.H);gl.uniform1f(U.mixf,f);gl.uniform1f(U.see,sel&&view==1?1:0);gl.uniform1f(U.cut,sel&&view>1?1:0);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,d.tex);gl.uniform1i(U.A0,0);gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,36);gl.disable(gl.CULL_FACE)}
+ function strokes(v,C,depth,mode){if(!v.length)return;gl.useProgram(lin.P);gl.bindBuffer(gl.ARRAY_BUFFER,lbuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);attr(lin,'p',lbuf,3,28,0);attr(lin,'k',lbuf,4,28,12);gl.uniformMatrix4fv(lin.U.M,false,C.M);depth?gl.enable(gl.DEPTH_TEST):gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArrays(mode,0,v.length/7);gl.depthMask(true)}
+ /* a tube-like ribbon facing the camera */
+ const ribbon=(v,P,C,w,col)=>{for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],s=nor(cross(sub(b,a),sub(C.E,a))),q=(p,g)=>[p[0]+s[0]*g,p[1]+s[1]*g,p[2]+s[2]*g];for(const[g,h,al]of[[-w,0,0],[0,w,1]]){const k=al?[1,0]:[0,1];const A=[...q(a,g),...col.slice(0,3),col[3]*k[0]],B=[...q(a,h),...col.slice(0,3),col[3]*k[1]],Cc=[...q(b,g),...col.slice(0,3),col[3]*k[0]],Dd=[...q(b,h),...col.slice(0,3),col[3]*k[1]];v.push(...A,...B,...Cc,...B,...Dd,...Cc)}}};
+ function draw(){size();const C=camera();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,bw,bh);gl.clearColor(0,0,0,1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(bg.P);attr(bg,'p',quad,2,0,0);gl.uniform3fv(bg.U.X,C.x.map(v=>v/C.sx));gl.uniform3fv(bg.U.Y,C.y.map(v=>v/C.sy));gl.uniform3fv(bg.U.Z,C.z.map(v=>-v));gl.drawArrays(gl.TRIANGLES,0,3);
+  for(const k of ORDER)if(!sel||fly<1||k==sel){D[k].O=pos(k);volume(D[k],D[k].O,C)}
+  if(sel){const d=D[sel],O=d.O;if(flow){const v=[];for(const q of parts){const f=Math.min(1,q.age/2,(q.life-q.age)/2)*fly;if(view==3&&q.i>=420)continue;const TL_=view==3?TL*2:TL;for(let i=0;i+1<q.tr.length;i++){const a=q.tr[i],b=q.tr[i+1];for(const[p,g]of[[a,1-i/TL_],[b,1-(i+1)/TL_]])v.push(p[0]+O[0],p[1]+O[1],p[2]+O[2],...(q.in?[1,.95,.8]:[.25,.85,.95]),f*g*(q.in?.9:.75))}}strokes(v,C,view!=1,gl.LINES)}
+   if(core){const j=clamp(Math.round(d.t),0,d.n-1),v=[];for(const[r,z]of d.m.frame[j].lines){const ev=a=>a.map((x,i)=>(a[(i+47)%48]+2*x+a[(i+1)%48])/4),Z=ev(z),P=ev(r).map((x,i)=>{const h=(i+.5)/48*2*Math.PI-Math.PI;return[O[0]+x*Math.cos(h),O[1]+x*Math.sin(h),O[2]+64+Z[i]-d.off[j]]});const s=cam.dist/160;ribbon(v,P,C,2.2*s,[.1,.55,.6,.6]);ribbon(v,P,C,.6*s,[.8,1,1,1])}strokes(v,C,false,gl.TRIANGLES)}}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(blit.P);attr(blit,'p',quad,2,0,0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ct);gl.uniform1i(blit.U.A0,0);gl.drawArrays(gl.TRIANGLES,0,3);
+  for(const k of ORDER){const e=D[k],s=proj(C,[e.O?e.O[0]:0,e.O?e.O[1]:0,e.O?e.O[2]:0]),b=seed[k];b.style.left=clamp(s[0],78,innerWidth-78)+'px';b.style.top=clamp(s[1]+(innerWidth<innerHeight*.95?62:Math.min(120,innerHeight*.17)),0,innerHeight-70)+'px'}}
+ const seed={};$('seeds').innerHTML=ORDER.map(k=>`<button class="seed" id="s-${k}"><b>${INFO[k].name}</b><span>${INFO[k].sub}</span></button>`).join('');$('seeds').hidden=false;for(const k of ORDER){seed[k]=$('s-'+k);seed[k].onclick=()=>enter(k)}
+ const press=()=>{for(const i of[0,1,2,3])$('v'+i).setAttribute('aria-pressed',view==i);$('flow').setAttribute('aria-pressed',flow);$('core').setAttribute('aria-pressed',core);$('play').textContent=play?'Ⅱ':'▶';$('play').setAttribute('aria-label',play?'とめる':'うごかす')};
+ let said='';const words=()=>{if(!sel)return;const d=D[sel],t=d.t*4;let s=INFO[sel].say[0];if(view==3)s=[0,'輪の切り口','形を止めて、流れだけを動かしています。青がまわりの流れ、白が輪の中の物質です。渦の芯から見た動きです。'];else for(const q of INFO[sel].say)if(t>=q[0])s=q;if(said!=s[1]+sel){said=s[1]+sel;$('say').children[0].textContent=s[1];$('say').children[1].textContent=s[2]}if(document.activeElement!=$('time')||play)$('time').value=1000*d.t/d.tmax};
+ function show(i){const d=D[sel],was=view;view=i;if(i==3){if(!cor(d,Math.round(d.t))||d.t*4<INFO[sel].home)d.t=INFO[sel].home/4+4;d.t=Math.round(d.t);play=true}
+  if(i==3||was==3){for(const q of parts){q.life=0;q.tr=[]}zoom=1;yaw=i==3?-Math.PI/2:-.7;pitch=i==3?.12:.5}if(i==2){yaw=-Math.PI/4;zoom=1}said='';press();words()}
+ function enter(k){$('v3').hidden=k=='calm';sel=k;fly=0;zoom=1;view=0;core=false;D[k].t=0;play=true;for(const q of parts)q.life=0;$('seeds').hidden=$('top').hidden=$('about').hidden=true;$('one').hidden=false;press();words();$('back').focus({preventScroll:true})}
+ function leave(){D[sel].t=INFO[sel].home/4;const k=sel;sel=null;zoom=1;play=!calmed;yaw=.0;pitch=.5;yaw=-Math.PI/2;$('seeds').hidden=$('top').hidden=$('about').hidden=false;$('one').hidden=true;seed[k].focus({preventScroll:true})}
+ $('back').onclick=leave;$('play').onclick=()=>{if(D[sel].t>=D[sel].tmax)D[sel].t=0;play=!play;press()};$('time').oninput=e=>{D[sel].t=e.target.value/1000*D[sel].tmax;if(view==3){D[sel].t=Math.round(D[sel].t);if(!cor(D[sel],D[sel].t))view=2}play=false;for(const q of parts)q.life=0;step(D[sel],0);for(let i=0;i<12;i++)view==3?near(D[sel],.6):step(D[sel],.6);press();words()};
+ for(const i of[0,1,2,3])$('v'+i).onclick=()=>show(i);$('flow').onclick=()=>{flow=!flow;press()};$('core').onclick=()=>{core=!core;press()};
+ $('about').onclick=()=>$('info').showModal();$('close').onclick=()=>$('info').close();addEventListener('keydown',e=>{if(e.key=='Escape'&&sel&&!$('info').open)leave()});
+ const pt=new Map();let moved=0,pinch=0;cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);moved=0;pinch=0};
+ cv.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];moved+=Math.abs(dx)+Math.abs(dy);pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size==2){const[a,b]=[...pt.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom=clamp(zoom*pinch/g,.3,2.5);pinch=g}else if(sel){yaw-=dx*.008;pitch=clamp(pitch+dy*.008,-1.5,1.5)}};
+ cv.onpointerup=cv.onpointercancel=e=>{pt.delete(e.pointerId);pinch=0;if(!sel&&moved<8&&e.type=='pointerup'){const C=camera();let b=null,m=110;for(const k of ORDER){const s=proj(C,pos(k)),g=Math.hypot(s[0]-e.clientX,s[1]-e.clientY);if(g<m){m=g;b=k}}if(b)enter(b)}};
+ cv.addEventListener('wheel',e=>{if(!sel)return;e.preventDefault();zoom=clamp(zoom*Math.exp(e.deltaY*.0012),.3,2.5)},{passive:false});
+ yaw=-Math.PI/2;layout();cam.dist=place.dist;
+ function tick(now){const raw=(now-last)/1000,dt=Math.min(.05,raw||0);last=now;if(raw>.045&&raw<.5)slow++;else slow=Math.max(0,slow-.5);if(slow>14&&scale>.4){scale*=.8;slow=0}
+  if(!sel){for(const k of ORDER){const d=D[k],h=INFO[k].home/4;d.ph=(d.ph||0)+dt*(calmed?0:1);d.t=clamp(h+4*Math.sin(d.ph*.35),0,d.tmax)}}
+  else{const d=D[sel];fly=Math.min(1,fly+dt/(calmed?.01:1.6));if(view==3){if(play)near(d,dt*9)}else if(play&&fly>.8){d.t=Math.min(d.tmax,d.t+dt*7/4);step(d,dt*7);if(!pt.size&&!calmed)yaw+=dt*.05;if(d.t>=d.tmax){play=false;press()}}words()}
+  let at=[0,0,0],di=place.dist;if(sel){const d=D[sel],j=clamp(Math.round(d.t),0,d.n-1),e=d.ext[j],up=clamp((Math.max(e[2],0)+Math.min(e[1],0))/2,-10,26);at=pos(sel);at=[at[0],at[1],at[2]+up*.7];di=Math.max(62,3.1*Math.max(e[0],Math.min(60,(e[2]-e[1])*.62)))*zoom}
+  if(sel&&view==3){const d=D[sel],c=cor(d,Math.round(d.t));if(c){at=pos(sel);at=[at[0]+c[0],at[1],at[2]+c[1]];di=62*zoom}}
+  const f=calmed?1:1-Math.exp(-dt*3);for(let i=0;i<3;i++)cam.at[i]=lerp(cam.at[i],at[i],f);cam.dist=lerp(cam.dist,di,f);
+  draw();requestAnimationFrame(tick)}
+ window.__v={D,enter,set:(t,o={})=>{D[sel].t=t/4;play=false;fly=1;if('view'in o)show(o.view);if('t2'in o)D[sel].t=o.t2/4;if('go'in o)play=o.go;if('core'in o)core=o.core;if('yaw'in o)yaw=o.yaw;for(let i=0;i<14;i++)step(D[sel],.6);press()}};
+ press();requestAnimationFrame(tick)}
+}</script></body></html>
