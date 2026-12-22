@@ -1,0 +1,1441 @@
+{
+ "version": 1,
+ "question": "A box of 'white' (field ~ 0, or for conserved stuff a uniform mean, plus tiny noise) is left alone after its symmetry breaks. Under many different laws: are tori born, and does any ONE torus live on? Aim: R1 (keeps its form), first half only: nothing here feeds, except the 'beating' and 'active' laws, whose every point is driven.",
+ "placed": "The law and its numbers, periodic box, noise. No vortex, ring, twist, drop, wind, food, and nothing is touched during a run. superfluid-closed and charged-strings start from random waves of finite size (their energy or charge cannot grow from nothing). twofluid: a mean amount of the second fluid, pure noise.",
+ "prior_access": "Pilots with seed 1 in 48^3 boxes, all read before this plan, chose the numbers; hold.py (rings PLACED by hand, never counted as results) showed that the two-fluid law with a conserved second fluid keeps a fat placed ring for 500 time units and a stiff arrow law keeps a placed knotted ring for 8. In pilots every born torus vanished or closed its hole. Known from memory, unverified: vortex rings from quenches, disclination loops in active nematics (Science 2020), Faddeev-Skyrme hopfions, vortons.",
+ "measurement": "tori.py: torus = connected piece of the core/material field above 0.5 with >= 30 cells, exactly one hole, no cavity, not running through the box; followed frame to frame by overlap (one missed frame allowed). Frames with more than 60 pieces or more than half the box filled are not followed. born = a torus seen in >= 2 successive frames. LIVES ON (candidate) = a torus still there in one of the last 2 frames, followed for >= T/4, whose size changed < 10 % over the last half of its life. Only candidates get follow-ups (labelled as such): twice the time, a poke, a finer grid.",
+ "predictions": {
+  "B1": "born in all 4 superfluid runs and in >= 3/4 of each twofluid white",
+  "B2": "born in >= 2/3 of beating-shrinks, >= 2/4 of tensor, 3/3 of tensor-active",
+  "B3": "born in 0 runs of magnet and oil, <= 1 of soap, <= 1 of arrow-knot",
+  "L1": "no torus lives on in any white other than the twofluid ones",
+  "L2": "among the 16 twofluid runs at most 2 have a torus that lives on (the hoped-for thing is expected to be rare; more is a miss of this prediction and a positive finding)",
+  "L3": "tensor-active: tori are still being born in the last quarter (>= 2/3 runs) but none is followed for T/4",
+  "F1": "2D afterwards (no torus exists there; pieces are counted): superfluid and tensor lose defects steadily, last count < 1/3 of the count at T/4; beating-tangle does not"
+ },
+ "independent_unit": "one seed. Whites share seeds but not laws; no run is dropped.",
+ "stopping": "All listed runs to T. A non-finite field stops that run and is reported.",
+ "cases": {
+  "superfluid-224301": {
+   "white": "superfluid",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    0,
+    0,
+    -1
+   ],
+   "seed": 224301
+  },
+  "superfluid-224302": {
+   "white": "superfluid",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    0,
+    0,
+    -1
+   ],
+   "seed": 224302
+  },
+  "superfluid-224303": {
+   "white": "superfluid",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    0,
+    0,
+    -1
+   ],
+   "seed": 224303
+  },
+  "superfluid-224304": {
+   "white": "superfluid",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    0,
+    0,
+    -1
+   ],
+   "seed": 224304
+  },
+  "superfluid-closed-224301": {
+   "white": "superfluid-closed",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0,
+    0,
+    0,
+    -1,
+    4
+   ],
+   "seed": 224301
+  },
+  "superfluid-closed-224302": {
+   "white": "superfluid-closed",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0,
+    0,
+    0,
+    -1,
+    4
+   ],
+   "seed": 224302
+  },
+  "superfluid-closed-224303": {
+   "white": "superfluid-closed",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0,
+    0,
+    0,
+    -1,
+    4
+   ],
+   "seed": 224303
+  },
+  "yinyang-equal-224301": {
+   "white": "yinyang-equal",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0.03
+   ],
+   "seed": 224301
+  },
+  "yinyang-equal-224302": {
+   "white": "yinyang-equal",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0.03
+   ],
+   "seed": 224302
+  },
+  "core-from-bath-224301": {
+   "white": "core-from-bath",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.2,
+    0.8,
+    0.03
+   ],
+   "seed": 224301
+  },
+  "core-from-bath-224302": {
+   "white": "core-from-bath",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.2,
+    0.8,
+    0.03
+   ],
+   "seed": 224302
+  },
+  "core-from-bath-224303": {
+   "white": "core-from-bath",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.2,
+    0.8,
+    0.03
+   ],
+   "seed": 224303
+  },
+  "core-from-bath-224304": {
+   "white": "core-from-bath",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.2,
+    0.8,
+    0.03
+   ],
+   "seed": 224304
+  },
+  "twofluid-02-224301": {
+   "white": "twofluid-02",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0,
+    0,
+    1,
+    0.02
+   ],
+   "seed": 224301
+  },
+  "twofluid-02-224302": {
+   "white": "twofluid-02",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0,
+    0,
+    1,
+    0.02
+   ],
+   "seed": 224302
+  },
+  "twofluid-02-224303": {
+   "white": "twofluid-02",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0,
+    0,
+    1,
+    0.02
+   ],
+   "seed": 224303
+  },
+  "twofluid-02-224304": {
+   "white": "twofluid-02",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0,
+    0,
+    1,
+    0.02
+   ],
+   "seed": 224304
+  },
+  "twofluid-05-224301": {
+   "white": "twofluid-05",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0,
+    0,
+    1,
+    0.05
+   ],
+   "seed": 224301
+  },
+  "twofluid-05-224302": {
+   "white": "twofluid-05",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0,
+    0,
+    1,
+    0.05
+   ],
+   "seed": 224302
+  },
+  "twofluid-05-224303": {
+   "white": "twofluid-05",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0,
+    0,
+    1,
+    0.05
+   ],
+   "seed": 224303
+  },
+  "twofluid-05-224304": {
+   "white": "twofluid-05",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0,
+    0,
+    1,
+    0.05
+   ],
+   "seed": 224304
+  },
+  "twofluid-05-soft-224301": {
+   "white": "twofluid-05-soft",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.1,
+    1,
+    0,
+    0,
+    1,
+    0.05
+   ],
+   "seed": 224301
+  },
+  "twofluid-05-soft-224302": {
+   "white": "twofluid-05-soft",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.1,
+    1,
+    0,
+    0,
+    1,
+    0.05
+   ],
+   "seed": 224302
+  },
+  "twofluid-05-soft-224303": {
+   "white": "twofluid-05-soft",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.1,
+    1,
+    0,
+    0,
+    1,
+    0.05
+   ],
+   "seed": 224303
+  },
+  "twofluid-05-soft-224304": {
+   "white": "twofluid-05-soft",
+   "law": "gp",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.1,
+    1,
+    0,
+    0,
+    1,
+    0.05
+   ],
+   "seed": 224304
+  },
+  "twofluid-03-big-224301": {
+   "white": "twofluid-03-big",
+   "law": "gp",
+   "n": 96,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0,
+    0,
+    1,
+    0.03
+   ],
+   "seed": 224301
+  },
+  "twofluid-03-big-224302": {
+   "white": "twofluid-03-big",
+   "law": "gp",
+   "n": 96,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0,
+    0,
+    1,
+    0.03
+   ],
+   "seed": 224302
+  },
+  "twofluid-03-big-224303": {
+   "white": "twofluid-03-big",
+   "law": "gp",
+   "n": 96,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0,
+    0,
+    1,
+    0.03
+   ],
+   "seed": 224303
+  },
+  "twofluid-03-big-224304": {
+   "white": "twofluid-03-big",
+   "law": "gp",
+   "n": 96,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0,
+    0,
+    1,
+    0.03
+   ],
+   "seed": 224304
+  },
+  "arrow-knot-224301": {
+   "white": "arrow-knot",
+   "law": "arrow",
+   "n": 64,
+   "h": 1,
+   "dt": 0.006,
+   "T": 120,
+   "every": 2,
+   "noise": 0.01,
+   "p": [
+    200,
+    100,
+    0.5
+   ],
+   "seed": 224301
+  },
+  "arrow-knot-224302": {
+   "white": "arrow-knot",
+   "law": "arrow",
+   "n": 64,
+   "h": 1,
+   "dt": 0.006,
+   "T": 120,
+   "every": 2,
+   "noise": 0.01,
+   "p": [
+    200,
+    100,
+    0.5
+   ],
+   "seed": 224302
+  },
+  "arrow-knot-224303": {
+   "white": "arrow-knot",
+   "law": "arrow",
+   "n": 64,
+   "h": 1,
+   "dt": 0.006,
+   "T": 120,
+   "every": 2,
+   "noise": 0.01,
+   "p": [
+    200,
+    100,
+    0.5
+   ],
+   "seed": 224303
+  },
+  "charged-strings-224301": {
+   "white": "charged-strings",
+   "law": "two",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    4,
+    1,
+    1.3,
+    1.2,
+    0.1,
+    0.8,
+    0.2
+   ],
+   "seed": 224301
+  },
+  "charged-strings-224302": {
+   "white": "charged-strings",
+   "law": "two",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    4,
+    1,
+    1.3,
+    1.2,
+    0.1,
+    0.8,
+    0.2
+   ],
+   "seed": 224302
+  },
+  "charged-strings-224303": {
+   "white": "charged-strings",
+   "law": "two",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    4,
+    1,
+    1.3,
+    1.2,
+    0.1,
+    0.8,
+    0.2
+   ],
+   "seed": 224303
+  },
+  "light-224301": {
+   "white": "light",
+   "law": "light",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 600,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    1,
+    1,
+    0.1
+   ],
+   "seed": 224301
+  },
+  "light-224302": {
+   "white": "light",
+   "law": "light",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 600,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    1,
+    1,
+    0.1
+   ],
+   "seed": 224302
+  },
+  "light-224303": {
+   "white": "light",
+   "law": "light",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 600,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    1,
+    1,
+    0.1
+   ],
+   "seed": 224303
+  },
+  "beating-shrinks-224301": {
+   "white": "beating-shrinks",
+   "law": "cgl",
+   "n": 64,
+   "h": 1,
+   "dt": 0.03,
+   "T": 450,
+   "every": 4.5,
+   "noise": 0.01,
+   "p": [
+    0,
+    1
+   ],
+   "seed": 224301
+  },
+  "beating-shrinks-224302": {
+   "white": "beating-shrinks",
+   "law": "cgl",
+   "n": 64,
+   "h": 1,
+   "dt": 0.03,
+   "T": 450,
+   "every": 4.5,
+   "noise": 0.01,
+   "p": [
+    0,
+    1
+   ],
+   "seed": 224302
+  },
+  "beating-shrinks-224303": {
+   "white": "beating-shrinks",
+   "law": "cgl",
+   "n": 64,
+   "h": 1,
+   "dt": 0.03,
+   "T": 450,
+   "every": 4.5,
+   "noise": 0.01,
+   "p": [
+    0,
+    1
+   ],
+   "seed": 224303
+  },
+  "beating-tangle-224301": {
+   "white": "beating-tangle",
+   "law": "cgl",
+   "n": 64,
+   "h": 1,
+   "dt": 0.02,
+   "T": 400,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    3,
+    0
+   ],
+   "seed": 224301
+  },
+  "beating-tangle-224302": {
+   "white": "beating-tangle",
+   "law": "cgl",
+   "n": 64,
+   "h": 1,
+   "dt": 0.02,
+   "T": 400,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    3,
+    0
+   ],
+   "seed": 224302
+  },
+  "beating-tangle-224303": {
+   "white": "beating-tangle",
+   "law": "cgl",
+   "n": 64,
+   "h": 1,
+   "dt": 0.02,
+   "T": 400,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    3,
+    0
+   ],
+   "seed": 224303
+  },
+  "beating-wild-224301": {
+   "white": "beating-wild",
+   "law": "cgl",
+   "n": 64,
+   "h": 1,
+   "dt": 0.025,
+   "T": 400,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    1.5,
+    -0.5
+   ],
+   "seed": 224301
+  },
+  "beating-wild-224302": {
+   "white": "beating-wild",
+   "law": "cgl",
+   "n": 64,
+   "h": 1,
+   "dt": 0.025,
+   "T": 400,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    1.5,
+    -0.5
+   ],
+   "seed": 224302
+  },
+  "beating-wild-224303": {
+   "white": "beating-wild",
+   "law": "cgl",
+   "n": 64,
+   "h": 1,
+   "dt": 0.025,
+   "T": 400,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    1.5,
+    -0.5
+   ],
+   "seed": 224303
+  },
+  "tensor-224301": {
+   "white": "tensor",
+   "law": "nem",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 500,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    -0.3,
+    1,
+    1,
+    1,
+    0
+   ],
+   "seed": 224301
+  },
+  "tensor-224302": {
+   "white": "tensor",
+   "law": "nem",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 500,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    -0.3,
+    1,
+    1,
+    1,
+    0
+   ],
+   "seed": 224302
+  },
+  "tensor-224303": {
+   "white": "tensor",
+   "law": "nem",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 500,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    -0.3,
+    1,
+    1,
+    1,
+    0
+   ],
+   "seed": 224303
+  },
+  "tensor-224304": {
+   "white": "tensor",
+   "law": "nem",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 500,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    -0.3,
+    1,
+    1,
+    1,
+    0
+   ],
+   "seed": 224304
+  },
+  "tensor-twist-224301": {
+   "white": "tensor-twist",
+   "law": "nem",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 500,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    -0.3,
+    1,
+    1,
+    1,
+    0.15
+   ],
+   "seed": 224301
+  },
+  "tensor-twist-224302": {
+   "white": "tensor-twist",
+   "law": "nem",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 500,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    -0.3,
+    1,
+    1,
+    1,
+    0.15
+   ],
+   "seed": 224302
+  },
+  "tensor-twist-224303": {
+   "white": "tensor-twist",
+   "law": "nem",
+   "n": 64,
+   "h": 1,
+   "dt": 0.1,
+   "T": 500,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    -0.3,
+    1,
+    1,
+    1,
+    0.15
+   ],
+   "seed": 224303
+  },
+  "tensor-active-224301": {
+   "white": "tensor-active",
+   "law": "active",
+   "n": 48,
+   "h": 1,
+   "dt": 0.1,
+   "T": 300,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    -0.3,
+    1,
+    1,
+    1,
+    0.3,
+    0.7,
+    1
+   ],
+   "seed": 224301
+  },
+  "tensor-active-224302": {
+   "white": "tensor-active",
+   "law": "active",
+   "n": 48,
+   "h": 1,
+   "dt": 0.1,
+   "T": 300,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    -0.3,
+    1,
+    1,
+    1,
+    0.3,
+    0.7,
+    1
+   ],
+   "seed": 224302
+  },
+  "tensor-active-224303": {
+   "white": "tensor-active",
+   "law": "active",
+   "n": 48,
+   "h": 1,
+   "dt": 0.1,
+   "T": 300,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    -0.3,
+    1,
+    1,
+    1,
+    0.3,
+    0.7,
+    1
+   ],
+   "seed": 224303
+  },
+  "magnet-224301": {
+   "white": "magnet",
+   "law": "mag",
+   "n": 48,
+   "h": 1,
+   "dt": 0.015,
+   "T": 150,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    1,
+    1,
+    0.8,
+    0.3
+   ],
+   "seed": 224301
+  },
+  "magnet-224302": {
+   "white": "magnet",
+   "law": "mag",
+   "n": 48,
+   "h": 1,
+   "dt": 0.015,
+   "T": 150,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    1,
+    1,
+    0.8,
+    0.3
+   ],
+   "seed": 224302
+  },
+  "oil-224301": {
+   "white": "oil",
+   "law": "oil",
+   "n": 48,
+   "h": 1,
+   "dt": 0.1,
+   "T": 600,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    -0.5
+   ],
+   "seed": 224301
+  },
+  "oil-224302": {
+   "white": "oil",
+   "law": "oil",
+   "n": 48,
+   "h": 1,
+   "dt": 0.1,
+   "T": 600,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    -0.5
+   ],
+   "seed": 224302
+  },
+  "soap-224301": {
+   "white": "soap",
+   "law": "soap",
+   "n": 48,
+   "h": 0.6,
+   "dt": 0.05,
+   "T": 300,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    -0.75,
+    2,
+    2,
+    0.3
+   ],
+   "seed": 224301
+  },
+  "soap-224302": {
+   "white": "soap",
+   "law": "soap",
+   "n": 48,
+   "h": 0.6,
+   "dt": 0.05,
+   "T": 300,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    -0.75,
+    2,
+    2,
+    0.3
+   ],
+   "seed": 224302
+  },
+  "soap-224303": {
+   "white": "soap",
+   "law": "soap",
+   "n": 48,
+   "h": 0.6,
+   "dt": 0.05,
+   "T": 300,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    -0.75,
+    2,
+    2,
+    0.3
+   ],
+   "seed": 224303
+  }
+ },
+ "flat": {
+  "flat-superfluid-224301": {
+   "white": "superfluid",
+   "law": "gp",
+   "n": 256,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    0,
+    0,
+    -1
+   ],
+   "seed": 224301,
+   "flat": true
+  },
+  "flat-superfluid-224302": {
+   "white": "superfluid",
+   "law": "gp",
+   "n": 256,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    0,
+    0,
+    -1
+   ],
+   "seed": 224302,
+   "flat": true
+  },
+  "flat-superfluid-224303": {
+   "white": "superfluid",
+   "law": "gp",
+   "n": 256,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1000,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    0,
+    0,
+    -1
+   ],
+   "seed": 224303,
+   "flat": true
+  },
+  "flat-twofluid-02-224301": {
+   "white": "twofluid-02",
+   "law": "gp",
+   "n": 256,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0,
+    0,
+    1,
+    0.02
+   ],
+   "seed": 224301,
+   "flat": true
+  },
+  "flat-twofluid-02-224302": {
+   "white": "twofluid-02",
+   "law": "gp",
+   "n": 256,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0,
+    0,
+    1,
+    0.02
+   ],
+   "seed": 224302,
+   "flat": true
+  },
+  "flat-twofluid-02-224303": {
+   "white": "twofluid-02",
+   "law": "gp",
+   "n": 256,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0,
+    0,
+    1,
+    0.02
+   ],
+   "seed": 224303,
+   "flat": true
+  },
+  "flat-twofluid-05-224301": {
+   "white": "twofluid-05",
+   "law": "gp",
+   "n": 256,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0,
+    0,
+    1,
+    0.05
+   ],
+   "seed": 224301,
+   "flat": true
+  },
+  "flat-twofluid-05-224302": {
+   "white": "twofluid-05",
+   "law": "gp",
+   "n": 256,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0,
+    0,
+    1,
+    0.05
+   ],
+   "seed": 224302,
+   "flat": true
+  },
+  "flat-twofluid-05-224303": {
+   "white": "twofluid-05",
+   "law": "gp",
+   "n": 256,
+   "h": 1,
+   "dt": 0.1,
+   "T": 1500,
+   "every": 10,
+   "noise": 0.01,
+   "p": [
+    0.03,
+    1.5,
+    1,
+    0,
+    0,
+    1,
+    0.05
+   ],
+   "seed": 224303,
+   "flat": true
+  },
+  "flat-beating-tangle-224301": {
+   "white": "beating-tangle",
+   "law": "cgl",
+   "n": 256,
+   "h": 1,
+   "dt": 0.02,
+   "T": 400,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    3,
+    0
+   ],
+   "seed": 224301,
+   "flat": true
+  },
+  "flat-beating-tangle-224302": {
+   "white": "beating-tangle",
+   "law": "cgl",
+   "n": 256,
+   "h": 1,
+   "dt": 0.02,
+   "T": 400,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    3,
+    0
+   ],
+   "seed": 224302,
+   "flat": true
+  },
+  "flat-beating-tangle-224303": {
+   "white": "beating-tangle",
+   "law": "cgl",
+   "n": 256,
+   "h": 1,
+   "dt": 0.02,
+   "T": 400,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    3,
+    0
+   ],
+   "seed": 224303,
+   "flat": true
+  },
+  "flat-tensor-224301": {
+   "white": "tensor",
+   "law": "nem",
+   "n": 256,
+   "h": 1,
+   "dt": 0.1,
+   "T": 500,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    -0.3,
+    1,
+    1,
+    1,
+    0
+   ],
+   "seed": 224301,
+   "flat": true
+  },
+  "flat-tensor-224302": {
+   "white": "tensor",
+   "law": "nem",
+   "n": 256,
+   "h": 1,
+   "dt": 0.1,
+   "T": 500,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    -0.3,
+    1,
+    1,
+    1,
+    0
+   ],
+   "seed": 224302,
+   "flat": true
+  },
+  "flat-tensor-224303": {
+   "white": "tensor",
+   "law": "nem",
+   "n": 256,
+   "h": 1,
+   "dt": 0.1,
+   "T": 500,
+   "every": 5,
+   "noise": 0.01,
+   "p": [
+    -0.3,
+    1,
+    1,
+    1,
+    0
+   ],
+   "seed": 224303,
+   "flat": true
+  }
+ }
+}
