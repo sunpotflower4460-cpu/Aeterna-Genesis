@@ -100,13 +100,14 @@ def _merge_periodic_labels(lbl, mask):
     return mapping[lbl]
 
 
-def connected_components(mask):
+def connected_components(mask, structure=None):
     """(n_components, sizes_desc): 6-connected component count and voxel counts, largest first --
     periodic across the domain boundary (a component that crosses a seam counts as ONE object,
     matching the periodic-box vessel model; see `_merge_periodic_labels`). `mask` must have
-    `dtype == bool` (see `_reject_non_boolean_mask`, Codex)."""
+    `dtype == bool` (see `_reject_non_boolean_mask`, Codex). `structure` is passed to `ndimage.label` (default: faces
+    only); across the seam pieces are joined through faces."""
     mask = _reject_non_boolean_mask(mask, "connected_components: mask")
-    lbl, n = ndimage.label(mask)
+    lbl, n = ndimage.label(mask, structure)
     if n == 0:
         return 0, []
     lbl = _merge_periodic_labels(lbl, mask)
@@ -118,23 +119,54 @@ def connected_components(mask):
     return len(sizes), sorted(sizes, reverse=True)
 
 
+def _unwrap_periodic(mask):
+    """Roll the periodic box so that it is cut through empty planes. Returns (rolled mask, axes on which no plane is
+    empty). With an empty list, counting inside the array counts the periodic object correctly."""
+    full = []
+    for ax in range(mask.ndim):
+        occ = mask.any(axis=tuple(a for a in range(mask.ndim) if a != ax))
+        empty = np.flatnonzero(~occ)
+        if empty.size:
+            mask = np.roll(mask, -int(empty[0]), axis=ax)
+        else:
+            full.append(ax)
+    return mask, full
+
+
+def mask_centroid(mask):
+    """Centroid of a mask in a periodic box, in [0, N) per axis. A mask that reaches both faces of an axis is first
+    rolled so that the cut runs through an empty plane; otherwise this is the plain mean of the coordinates. nan on an
+    axis with no empty plane (there is no centre to speak of) and for an empty mask."""
+    out = []
+    for ax in range(mask.ndim):
+        occ = mask.sum(axis=tuple(a for a in range(mask.ndim) if a != ax)).astype(float)
+        n, shift = occ.size, 0
+        if occ[0] and occ[-1]:
+            empty = np.flatnonzero(occ == 0)
+            if not empty.size:
+                out.append(float("nan"))
+                continue
+            shift = int(empty[0])
+        tot = occ.sum()
+        out.append(float((np.arange(n) * np.roll(occ, -shift)).sum() / tot + shift) % n if tot else float("nan"))
+    return tuple(out)
+
+
 def boundary_topology(mask):
     """Betti numbers (b0/b1/b2), Euler characteristic, and a closed-single-component flag for a
-    vessel mask -- delegates entirely to the validated Topology Instrument v1 (`topology_betti.
-    betti3d`); does not reimplement homology.
+    vessel mask -- delegates to the validated Topology Instrument v1 (`topology_betti.betti3d`);
+    does not reimplement homology.
 
-    KNOWN GAP (documented, not silently papered over): unlike this module's own
-    `connected_components` (periodic across the domain boundary, see `_merge_periodic_labels`),
-    `topology_betti.betti3d` does not yet implement periodic connectivity, so `b0`/
-    `is_closed_single_component` here can disagree with `connected_components`'s count for a
-    vessel that touches or crosses the periodic boundary. Fixing this requires updating the
-    shared, already-validated Topology Instrument itself (out of this additive PR's no_touch
-    scope) -- deferred to a dedicated follow-up. Not a concern for a centered vessel with margin
-    to the domain edge (the F1 V0 / early P10 S1 placement pattern). `mask` must have
-    `dtype == bool` (see `_reject_non_boolean_mask`, Codex)."""
+    `betti3d` counts inside an open array, so the periodic box is first rolled to cut it through empty planes
+    (since 2026-12-22; before, one ball lying across the seam was reported as b0 = 2 while `connected_components`
+    said 1). `full_axes` lists the axes where no plane is empty: there the numbers belong to the cut array, not to the
+    periodic object (a rod through the box reads as a ball), so `is_closed_single_component` is False.
+    `mask` must have `dtype == bool` (see `_reject_non_boolean_mask`, Codex)."""
     mask = _reject_non_boolean_mask(mask, "boundary_topology: mask")
+    mask, full = _unwrap_periodic(mask)
     b = betti3d(mask)
-    b["is_closed_single_component"] = bool(b["b0"] == 1 and b["b2"] == 0)
+    b["full_axes"] = full
+    b["is_closed_single_component"] = bool(b["b0"] == 1 and b["b2"] == 0 and not full)
     return b
 
 

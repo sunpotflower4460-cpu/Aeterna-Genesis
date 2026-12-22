@@ -72,16 +72,13 @@ def step(u, v, w, p, k2=None):
 def spot_stats(u, thr=0.4):
     """(count, area, centroid(y,x)) of localized activator spots -- count distinguishes a single body
     from a replicating population (the Gray-Scott trap)."""
-    from scipy import ndimage
+    from genesis.diagnostics.vessel_geometry_3d import connected_components, mask_centroid
     m = u > thr
-    lbl, n = ndimage.label(m)
+    n, _ = connected_components(m)                  # joined across the periodic edges
     area = int(m.sum())
     if area == 0:
         return {"count": 0, "area": 0, "centroid": (np.nan, np.nan)}
-    idx = np.indices(u.shape)
-    cy = float((idx[0] * m).sum() / m.sum())
-    cx = float((idx[1] * m).sum() / m.sum())
-    return {"count": int(n), "area": area, "centroid": (cy, cx)}
+    return {"count": int(n), "area": area, "centroid": mask_centroid(m)}
 
 
 def coupled_audit(k1=None, N=96, settle_steps=6000, T=30, seed=1, k=8, res_gate=1e-2, area_max=0.5, p=None):

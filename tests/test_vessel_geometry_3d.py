@@ -262,3 +262,36 @@ def test_detect_split_fusion_split_when_two_components_appear():
     assert ev["n_prev"] == 1
     assert ev["n_curr"] == 2
     assert ev["event"] == "split"
+
+
+def test_boundary_topology_agrees_with_components_across_the_seam():
+    """Regression 2026-12-22: one ball lying across the periodic seam was counted as two."""
+    g = np.indices((24,) * 3)
+    ball = ((g[0] + 12) % 24 - 12) ** 2 + (g[1] - 12) ** 2 + (g[2] - 12) ** 2 < 25
+    b = vg.boundary_topology(ball)
+    assert (b["b0"], b["b1"], b["b2"], b["full_axes"]) == (1, 0, 0, []) and b["is_closed_single_component"]
+    rod = (g[1] - 12) ** 2 + (g[2] - 12) ** 2 < 25
+    b = vg.boundary_topology(rod)
+    assert b["full_axes"] == [0] and not b["is_closed_single_component"]
+
+
+def test_mask_centroid_across_the_seam():
+    """A body lying across the edge has its centre on the edge, not in the middle of the box."""
+    m = np.zeros((20, 20), bool)
+    m[8:13, 5:8] = True
+    assert vg.mask_centroid(m) == (10.0, 6.0)
+    assert vg.mask_centroid(np.roll(m, (-10, 0), (0, 1))) == (0.0, 6.0)
+    assert np.isnan(vg.mask_centroid(np.ones((4, 4), bool))).all()
+
+
+def test_model_counters_do_not_split_a_body_at_the_edge():
+    from genesis.models import swift_hohenberg as sh, three_component_rd as rd
+    x = np.arange(32) - 16
+    u = 1.5 * np.exp(-(x[:, None] ** 2 + x[None, :] ** 2) / 18.0)
+    for shift in ((0, 0), (16, 16), (16, 0)):
+        v = np.roll(u, shift, (0, 1))
+        assert rd.spot_stats(v)["count"] == 1
+        assert sh.individual_stats(v)["peaks"] == 1
+        want = tuple((16 + s) % 32 for s in shift)
+        for c in (rd.spot_stats(v)["centroid"], sh.individual_stats(v)["centroid"]):
+            assert np.allclose((np.array(c) - want + 16) % 32, 16)

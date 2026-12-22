@@ -41,8 +41,9 @@ def instantaneous_energy_density(psi: np.ndarray, t: float, p: dict[str, Any]) -
     quadratic = -0.5 * eps * amp2
     grad2 = np.zeros_like(amp2, dtype=float)
     for ax in range(psi.ndim):
-        d = np.roll(psi, -1, axis=ax) - psi
-        grad2 += np.abs(d) ** 2
+        link = np.abs(np.roll(psi, -1, axis=ax) - psi) ** 2
+        # half of each link to either end, so the density is centred on its node (same box total)
+        grad2 += 0.5 * (link + np.roll(link, 1, axis=ax))
     gradient = 0.5 * float(p["Du"]) * grad2
     total = quadratic + quartic + gradient
     quench_independent = quartic + gradient
@@ -66,9 +67,9 @@ def _periodic_signed_delta(values: np.ndarray, centre: float, size: int) -> np.n
 
 def _grid_relative_to(centre: dict[str, float], shape: tuple[int, int]) -> tuple[np.ndarray, np.ndarray]:
     yy, xx = np.indices(shape, dtype=float)
-    # Vortices are reported at plaquette centres (n + 0.5), so sample cell centres consistently.
-    yy += 0.5
-    xx += 0.5
+    # Field values live on the grid nodes (integer n); vortices are reported at plaquette centres (n + 0.5), half-way
+    # between nodes. The nodes must NOT be shifted: up to 2026-12-22 they were (+0.5), which moved every disk,
+    # bridge and triangle half a cell off its vortex in both axes.
     return (
         _periodic_signed_delta(yy, float(centre["y"]), shape[0]),
         _periodic_signed_delta(xx, float(centre["x"]), shape[1]),

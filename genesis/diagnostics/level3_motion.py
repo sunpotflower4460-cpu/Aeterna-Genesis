@@ -112,23 +112,21 @@ def _straightness_speed(com_xy):
     return straightness, speed
 
 
-def box_centroid_drift(frames, L):
-    """Per-step drift (dx,dy) of the unweighted centroid of ALL defects present in consecutive frames --
-    an informational numerical/global-advection sanity check reported once per run (should be ~0 for a
-    periodic box with no imposed flow); NOT used to correct individual pair speeds."""
-    centroids = []
-    for cores in frames:
-        if not cores:
-            centroids.append(None)
-            continue
-        xs = np.array([c["x"] for c in cores]); ys = np.array([c["y"] for c in cores])
-        centroids.append((float(xs.mean()), float(ys.mean())))
+def box_centroid_drift(frames, L, max_step=None):
+    """Per-step common drift (dx,dy) of the defects: the mean minimum-image displacement of the cores that can be
+    linked (same charge, nearest, at most `max_step`, default L/8) between consecutive frames. An informational
+    numerical/global-advection sanity check (~0 for a periodic box with no imposed flow); NOT used to correct
+    individual pair speeds.
+
+    Up to 2026-12-22 this averaged raw coordinates, so a core crossing the periodic seam, or being born or
+    annihilated, moved the "centroid" by up to L/n in one frame. `box_drift_rms` in the stored e052/e053 results is
+    that artefact, not a drift; no gate or verdict there uses it."""
+    max_step = L / 8.0 if max_step is None else max_step
     drifts = []
-    for a, b in zip(centroids[:-1], centroids[1:]):
-        if a is None or b is None:
-            drifts.append((0.0, 0.0))
-        else:
-            drifts.append((_wrap_delta(b[0] - a[0], L), _wrap_delta(b[1] - a[1], L)))
+    for a, b in zip(frames[:-1], frames[1:]):
+        d = [(_wrap_delta(tr["points"][1][1] - tr["points"][0][1], L), _wrap_delta(tr["points"][1][2] - tr["points"][0][2], L))
+             for tr in link_frames([a, b], L, max_step) if len(tr["points"]) == 2]
+        drifts.append(tuple(np.mean(d, axis=0)) if d else (0.0, 0.0))
     return np.array(drifts) if drifts else np.zeros((0, 2))
 
 

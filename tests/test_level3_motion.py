@@ -92,3 +92,12 @@ def test_periodic_wrap_delta_is_shortest_path():
     assert abs(_wrap_delta(1.0, 64) - 1.0) < 1e-9
     assert abs(_wrap_delta(63.0, 64) - (-1.0)) < 1e-9
     assert abs(_wrap_delta(-63.0, 64) - 1.0) < 1e-9
+
+
+def test_box_centroid_drift_is_not_fooled_by_the_seam_or_by_births():
+    """Regression 2026-12-22: raw coordinates were averaged, so a seam crossing looked like a drift of L/n."""
+    rng = np.random.default_rng(0)
+    L, start = 64, rng.uniform(0, 64, (20, 2))
+    frames = [[dict(x=(x + 0.3 * t) % L, y=y, charge=1) for x, y in start] for t in range(60)]
+    frames[30] = frames[30] + [dict(x=1.0, y=1.0, charge=-1)]
+    assert np.allclose(box_centroid_drift(frames, L), [0.3, 0.0])

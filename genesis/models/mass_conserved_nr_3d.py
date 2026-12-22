@@ -95,10 +95,11 @@ def run_drift(shape, params=None, steps=15000, seed=0, dt=None, track_from=0.2):
             cs.append(periodic_centroid(a, thr)); ts.append(t * dt)
     if diverged:
         return {"diverged": True, "params": p}
-    from scipy import ndimage
+    from genesis.diagnostics.vessel_geometry_3d import _unwrap_periodic, connected_components
     thr = max(0.5 * (float(a.max()) + float(a.min())), 0.3)
     mask = a > thr
-    _, ncomp = ndimage.label(mask, structure=np.ones((3,) * len(shape)))
+    ncomp, _ = connected_components(mask, np.ones((3,) * len(shape)))    # joined across the periodic edges
+    fills_box = bool(_unwrap_periodic(mask)[1])      # no empty plane on some axis: not a separate body
     cs = np.array(cs); ts = np.array(ts)
     disp = np.array([_wrap_disp(cs[i + 1], cs[i], N) for i in range(len(cs) - 1)])
     vv = disp / np.diff(ts)[:, None]
@@ -106,9 +107,9 @@ def run_drift(shape, params=None, steps=15000, seed=0, dt=None, track_from=0.2):
     sp = lambda seg: float(np.linalg.norm(seg.mean(axis=0))) if len(seg) else 0.0
     v_late = vv[i2:].mean(axis=0) if n >= 3 else np.zeros(len(shape))
     speed_late = float(np.linalg.norm(v_late))
-    return {"diverged": False, "ncomp": int(ncomp), "vol_frac": round(float(mask.mean()), 3),
+    return {"diverged": False, "ncomp": int(ncomp), "vol_frac": round(float(mask.mean()), 3), "fills_box": fills_box,
             "mass_drift": abs(float((a + b).sum()) - m0) / (abs(m0) + 1e-30),
             "speed_early": sp(vv[:i1]), "speed_mid": sp(vv[i1:i2]), "speed_late": speed_late,
             "direction_late": (v_late / (speed_late + 1e-30)),
-            "self_propelled": bool(ncomp == 1 and speed_late > 1e-3 and speed_late > 0.7 * sp(vv[:i1])),
+            "self_propelled": bool(ncomp == 1 and not fills_box and speed_late > 1e-3 and speed_late > 0.7 * sp(vv[:i1])),
             "dt": dt, "params": p}

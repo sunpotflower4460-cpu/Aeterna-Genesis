@@ -89,13 +89,13 @@ def existence_report(a, b, p, dt, area_max=0.5):
     """Run the existence_gate on a settled state: is it a compact localized STATIONARY single individual? Returns
     (ok, info) with the connected-component count, volume fraction and gate verdict. (Imports scipy/diagnostics
     lazily so the model core stays dependency-light.)"""
-    from scipy import ndimage
     from genesis.diagnostics import coupled_spectrum as cs
+    from genesis.diagnostics.vessel_geometry_3d import connected_components
     from genesis.models.adapters.state_layout import StateLayout
 
     thr = max(0.5 * (float(a.max()) + float(a.min())), 0.3)
     mask = a > thr
-    _, ncomp = ndimage.label(mask)
+    ncomp, _ = connected_components(mask)              # joined across the periodic edges
     vol_frac = float(mask.mean())
     shape = a.shape
     lay = StateLayout(("a", "b"), (shape, shape))

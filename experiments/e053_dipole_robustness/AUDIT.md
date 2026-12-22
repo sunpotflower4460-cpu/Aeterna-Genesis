@@ -52,3 +52,10 @@ python experiments/e053_dipole_robustness/dipole_robustness.py            # full
 python experiments/e053_dipole_robustness/dipole_robustness.py --quick    # smoke
 pytest tests/test_e053_dipole_robustness.py -q
 ```
+
+## 訂正メモ（2026-12-22）
+
+結果の JSON にある `box_drift_rms`（渦芯の重心のずれ）は使わない。周期箱の端をまたぐ芯と、芯の生成・消滅を「動き」と読んでいた
+（真のずれ 0.3／コマの合成データを平均 −0.08、最大 −6.1 と読む）。`genesis/diagnostics/level3_motion.py` の
+`box_centroid_drift` は、コマの間で対応づいた芯の最短のずれの平均に直した。**どの判定・関門もこの値を使っていない**ので、
+結論は変わらない。登録済みの JSON は書き換えていない。

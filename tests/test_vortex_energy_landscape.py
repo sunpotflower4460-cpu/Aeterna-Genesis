@@ -124,3 +124,18 @@ def test_geometry_summary_keeps_energy_observational_and_separate_from_F_path():
     assert s["local_energy_observation"]["energy_used_to_select_relation"] is False
     assert s["local_energy_observation"]["binding_energy_claim"] is False
     assert s["zero_to_fission_path"]["official_emergence_levels_unchanged"] is True
+
+
+def test_core_disk_is_centred_on_the_vortex():
+    """Regression 2026-12-22: the masks sat half a cell off the plaquette centre in both axes."""
+    yy, xx = np.nonzero(veng._disk_mask(_point(10.5, 14.5), 2.5, (32, 32)))
+    assert yy.mean() == 10.5 and xx.mean() == 14.5
+
+
+def test_a_mirror_symmetric_vortex_has_mirror_symmetric_energy():
+    n = 32
+    y, x = np.indices((n, n)) - 15.5
+    r = np.hypot(y, x)
+    psi = np.tanh(r / 2) * np.exp(1j * np.arctan2(y, x))
+    g = veng.instantaneous_energy_density(psi, t=20.0, p=dict(gl.DEFAULTS))["gradient"][8:24, 8:24]
+    assert np.allclose(g, g[::-1]) and np.allclose(g, g[:, ::-1])

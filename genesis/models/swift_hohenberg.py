@@ -62,13 +62,10 @@ def support_mask(u, thr=0.3):
 
 def individual_stats(u, thr=0.3):
     """(area, centroid(y,x), peak_count, amax) of the localized individual -- for tracking and contrast."""
-    from scipy import ndimage
+    from genesis.diagnostics.vessel_geometry_3d import connected_components, mask_centroid
     m = support_mask(u, thr)
     area = int(m.sum())
     if area == 0:
         return {"area": 0, "centroid": (np.nan, np.nan), "peaks": 0, "amax": 0.0}
-    idx = np.indices(u.shape)
-    cy = float((idx[0] * m).sum() / m.sum())
-    cx = float((idx[1] * m).sum() / m.sum())
-    _, peaks = ndimage.label(np.abs(u) > 0.6)
-    return {"area": area, "centroid": (cy, cx), "peaks": int(peaks), "amax": float(np.abs(u).max())}
+    peaks, _ = connected_components(np.abs(u) > 0.6)
+    return {"area": area, "centroid": mask_centroid(m), "peaks": int(peaks), "amax": float(np.abs(u).max())}
