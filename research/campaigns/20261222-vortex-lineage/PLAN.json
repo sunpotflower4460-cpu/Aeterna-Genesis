@@ -1,0 +1,1001 @@
+{
+ "version": 1,
+ "question": "A superfluid with a thermal bath that streams past it (a wind, the only food). No rule says ring, grow, divide or multiply. Do closed vortex rings (small tori) keep existing while the wind blows, disappear when it stops, and do they divide, with children that grow and divide again? Does it matter that the vortices are bent/twisted? What if the food enters only through a central channel? 3D first, then 2D. Rungs R1 (feeds and keeps its form) and R3 (divides).",
+ "prior_access": "Pilots with other seeds (1,2,3,4) were run and read before this plan, to choose W and gamma: 48^3 white starts W 0.3-1.0, gamma 0.03/0.1/0.2; pairs in 64^3 and 48x48x64; central channel 6-12 at gamma 0.1; vortex-free starts to W=1.1. They showed: white starts keep vortices for W>=0.7 at gamma 0.1; at W=0.9, gamma=0.2 ring counts rise and fall in bursts (1 to 37 to 5); straight pairs grow smoothly, meet their periodic images and vanish; twisted pairs (gamma 0.1) also vanished; channel runs declined; no vortex appeared without one; no full turn (born by division, grows 1.5x, divides) in two pilot records, most children met another vortex first. Known physics from memory, unverified: Donnelly-Glaberson instability, vortex tangles in helium counterflow, Crow instability of vortex pairs, unlinking of vortex knots (Kleckner, Kauffman, Irvine 2016). A sustained tangle under counterflow is known; it is not claimed as new.",
+ "independent_unit": "One seed = one initial noise array. wind/stop/jet/nowind with the same seed start from the same array. Curves and frames within one run are not independent.",
+ "inputs": "Gross-Pitaevskii equation (g=mu=1), relaxation gamma=0.2 towards a bath moving at W=0.9 along z (critical speed of sound c=1), nearest-neighbour stencil, RK4, dt 0.1. Net mass flux held at zero as in a channel with closed ends (uniform pressure, solver.c). PLACED: the law, bath, wind, periodic box, noise; in straight/twisted also one antiparallel vortex pair 10 apart. NOT placed in white starts: any vortex. Channel arm: wind 0.9 exp(-r^2/(2*10^2)) round the central axis only.",
+ "measurement": "Every 2 time units from t=60: phase windings traced to closed curves (verify.py). Ring = closed curve not winding round the box, smoothed length >= 18. Links between frames by proximity (lineage.py). split = one ring gives at least two rings and touches nothing else. Full turn = a split-born ring keeps its identity, grows to 1.5x its birth length and splits itself. alive = any vortex length at T=800.",
+ "alternatives": "Written before the runs. H1: wind alive at T in >=6/8, stopped at t=400 alive in <=2/8. H2: >=6/8 wind runs have both >=5 ring divisions after t=400 and a rise of the ring count by >=5 after t=200. H3 (expects the hoped-for thing to be RARE): a full turn occurs in <=2/8 wind runs, and >=70% of split-born rings meet another vortex before anything else happens. More than 2/8 runs with a full turn is a miss of this prediction and a positive finding. H4: twisted pairs alive in at least 3 more runs (of 6) than straight pairs. H5: vortex-free starts never show a vortex (4/4) and no ring in wind runs appears without a parent. H6: wind only through the central channel is alive in <=4/8. H7 (2D, after 3D): the number of vortices never rises by more than 1 after t=100 (4/4), i.e. multiplication needs the third dimension. nowind and fine (grid 0.8, same box) are reported without prediction.",
+ "stopping": "All listed runs to T. A non-finite field stops that run; it is kept and reported. No stopping on a statistic. Figures use the first seed of each arm.",
+ "tracked_inputs": [
+  "research/campaigns/20261222-vortex-lineage/solver.c",
+  "research/campaigns/20261222-vortex-lineage/common.py",
+  "research/campaigns/20261222-vortex-lineage/lineage.py",
+  "research/campaigns/20261222-vortex-lineage/run.py",
+  "research/campaigns/20261222-vortex-lineage/analyze.py",
+  "research/campaigns/20261222-vortex-lineage/verify.py"
+ ],
+ "predictions_ja": {
+  "H1": "風がある間は渦が残る（8本中6本以上）。風を止めると消える（残るのは2本以下）。",
+  "H2": "輪が分裂し、数が増える波が来る（6本以上）。",
+  "H3": "『分裂で生まれて、太って、自分も分裂する』一周は、まれにしか起きない（2本以下）。子の7割以上は、その前にほかの渦とぶつかる。",
+  "H4": "ねじれた渦の組は、まっすぐな組より生き残る（6本中で3本以上の差）。",
+  "H5": "渦のない所から渦は湧かない。",
+  "H6": "中心の穴だけからの供給では、続かない（残るのは4本以下）。",
+  "H7": "2D（3Dのあと）では増えない。"
+ },
+ "cases": {
+  "wind-s222201": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222201,
+   "keep": true
+  },
+  "stop-s222201": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 400,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222201,
+   "keep": true
+  },
+  "jet-s222201": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 10,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222201,
+   "keep": true
+  },
+  "wind-s222203": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222203,
+   "keep": false
+  },
+  "stop-s222203": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 400,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222203,
+   "keep": false
+  },
+  "jet-s222203": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 10,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222203,
+   "keep": false
+  },
+  "wind-s222207": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222207,
+   "keep": false
+  },
+  "stop-s222207": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 400,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222207,
+   "keep": false
+  },
+  "jet-s222207": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 10,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222207,
+   "keep": false
+  },
+  "wind-s222209": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222209,
+   "keep": false
+  },
+  "stop-s222209": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 400,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222209,
+   "keep": false
+  },
+  "jet-s222209": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 10,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222209,
+   "keep": false
+  },
+  "wind-s222213": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222213,
+   "keep": false
+  },
+  "stop-s222213": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 400,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222213,
+   "keep": false
+  },
+  "jet-s222213": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 10,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222213,
+   "keep": false
+  },
+  "wind-s222217": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222217,
+   "keep": false
+  },
+  "stop-s222217": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 400,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222217,
+   "keep": false
+  },
+  "jet-s222217": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 10,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222217,
+   "keep": false
+  },
+  "wind-s222219": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222219,
+   "keep": false
+  },
+  "stop-s222219": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 400,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222219,
+   "keep": false
+  },
+  "jet-s222219": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 10,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222219,
+   "keep": false
+  },
+  "wind-s222223": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222223,
+   "keep": false
+  },
+  "stop-s222223": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 400,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222223,
+   "keep": false
+  },
+  "jet-s222223": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 10,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222223,
+   "keep": false
+  },
+  "nowind-s222201": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222201
+  },
+  "still-s222201": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "still",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222201
+  },
+  "fine-s222201": {
+   "shape": [
+    80,
+    80,
+    80
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 0.8,
+   "dt": 0.1,
+   "seed": 222201
+  },
+  "nowind-s222203": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222203
+  },
+  "still-s222203": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "still",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222203
+  },
+  "fine-s222203": {
+   "shape": [
+    80,
+    80,
+    80
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 0.8,
+   "dt": 0.1,
+   "seed": 222203
+  },
+  "nowind-s222207": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222207
+  },
+  "still-s222207": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "still",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222207
+  },
+  "fine-s222207": {
+   "shape": [
+    80,
+    80,
+    80
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 0.8,
+   "dt": 0.1,
+   "seed": 222207
+  },
+  "nowind-s222209": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222209
+  },
+  "still-s222209": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "still",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222209
+  },
+  "fine-s222209": {
+   "shape": [
+    80,
+    80,
+    80
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 0.8,
+   "dt": 0.1,
+   "seed": 222209
+  },
+  "straight-s222201": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "pair",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222201,
+   "keep": true
+  },
+  "twisted-s222201": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "pair",
+   "bend": 4,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222201,
+   "keep": true
+  },
+  "straight-s222203": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "pair",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222203,
+   "keep": false
+  },
+  "twisted-s222203": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "pair",
+   "bend": 4,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222203,
+   "keep": false
+  },
+  "straight-s222207": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "pair",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222207,
+   "keep": false
+  },
+  "twisted-s222207": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "pair",
+   "bend": 4,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222207,
+   "keep": false
+  },
+  "straight-s222209": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "pair",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222209,
+   "keep": false
+  },
+  "twisted-s222209": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "pair",
+   "bend": 4,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222209,
+   "keep": false
+  },
+  "straight-s222213": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "pair",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222213,
+   "keep": false
+  },
+  "twisted-s222213": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "pair",
+   "bend": 4,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222213,
+   "keep": false
+  },
+  "straight-s222217": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "pair",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222217,
+   "keep": false
+  },
+  "twisted-s222217": {
+   "shape": [
+    64,
+    64,
+    64
+   ],
+   "start": "pair",
+   "bend": 4,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222217,
+   "keep": false
+  },
+  "flat2d-s222201": {
+   "shape": [
+    1,
+    256,
+    256
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222201
+  },
+  "flat2d-s222203": {
+   "shape": [
+    1,
+    256,
+    256
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222203
+  },
+  "flat2d-s222207": {
+   "shape": [
+    1,
+    256,
+    256
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222207
+  },
+  "flat2d-s222209": {
+   "shape": [
+    1,
+    256,
+    256
+   ],
+   "start": "white",
+   "bend": 0,
+   "W": 0.9,
+   "gamma": 0.2,
+   "toff": 1000000000.0,
+   "T": 800,
+   "closed": 1,
+   "jet": 0,
+   "h": 1,
+   "dt": 0.1,
+   "seed": 222209
+  }
+ }
+}
