@@ -26,6 +26,7 @@ the gradient-development + convection; the flux remains an imposed environment (
 
 import numpy as np
 
+from core.fft import keep_real
 from genesis.models.boussinesq_rb import Bouss
 
 MODEL_ID = "g002c3_boussinesq_flux_heated"
@@ -58,16 +59,17 @@ class FluxHeatedBouss(Bouss):
         Lom = -self.Pr * self.K2; Lth = -self.K2
         Eom = np.exp(Lom * dt); Eth = np.exp(Lth * dt)
         pom = np.expm1(Lom * dt) / Lom; pth = np.expm1(Lth * dt) / Lth
-        self.om = Eom * self.om + pom * Nom
-        self.th = Eth * self.th + pth * Nth
+        self.om = keep_real(Eom * self.om + pom * Nom, (0,))
+        self.th = keep_real(Eth * self.th + pth * Nth, (0,))
 
     def vertical_gradient_rms(self):
         """RMS of dT/dz -- ~noise at t=0 (uniform), grows as the flux builds the gradient."""
-        return float(np.sqrt(np.mean(self.bwd_cos(self.th * self.NP) ** 2)))
+        return float(np.sqrt(self._mean_product(self.NP * self.th, self.NP * self.th)))
 
     def nusselt_flux(self):
-        _, w = self.velocity()
-        return 1.0 + float(np.mean(w * self.bwd(self.th)))
+        """1 + <w T>: the convective flux on top of a unit flux. With internal heating the conductive flux is not 1,
+        so this is a marker that convection carries heat, not the Nusselt number of the imposed-difference layer."""
+        return super().nusselt_flux()
 
 
 def run_flux_heated(Ra=None, Q=None, absorption=None, Nx=48, Nz=49, t_end=6.0, seed=0, p=None):

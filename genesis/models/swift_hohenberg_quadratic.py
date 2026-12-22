@@ -46,4 +46,7 @@ def rhs(u: np.ndarray, p: dict[str, Any]) -> np.ndarray:
 
 
 def step(u: np.ndarray, p: dict[str, Any]) -> np.ndarray:
+    """One explicit Euler step. DEFAULTS["dt"] is stable in 2D only; in 3D use stable_dt(dx, 3)."""
+    if p["dt"] > stable_dt(p["dx"], u.ndim, safety=1.0):
+        raise ValueError(f"dt = {p['dt']} is unstable for this stencil in {u.ndim}D; use stable_dt(dx, {u.ndim})")
     return u + p["dt"] * rhs(u, p)

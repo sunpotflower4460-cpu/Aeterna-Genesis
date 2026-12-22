@@ -32,6 +32,8 @@ auto-extrapolation. The free-slip linear onset Ra_c and critical wavenumber are 
 
 import numpy as np
 
+from core.fft import keep_real
+
 MODEL_ID = "g002_boussinesq_convection"
 
 # free-slip linear onset (Rayleigh & classic): Ra_c = 27 pi^4 / 4 at k = pi/sqrt(2)
@@ -96,28 +98,30 @@ class Bouss:
         Lom = -self.Pr * self.K2; Lth = -self.K2
         Eom = np.exp(Lom * dt); Eth = np.exp(Lth * dt)
         pom = np.expm1(Lom * dt) / Lom; pth = np.expm1(Lth * dt) / Lth
-        self.om = Eom * self.om + pom * Nom
-        self.th = Eth * self.th + pth * Nth
+        self.om = keep_real(Eom * self.om + pom * Nom, (0,))
+        self.th = keep_real(Eth * self.th + pth * Nth, (0,))
 
     def cfl_dt(self, cfl=0.4, cap=1.5e-3):
         u, w = self.velocity()
         s = np.max(np.abs(u)) / (self.Lx / self.Nx) + np.max(np.abs(w)) * (self.M + 1)
         return min(cap, cfl / (s + 1e-12))
 
-    # ---- diagnostics ----
+    # ---- diagnostics (volume averages, exact: Parseval over the sine/cosine modes) ----
+    # The grid holds only the interior points, so np.mean over it leaves out the walls: it makes the average of a
+    # quantity that vanishes there (w·theta) too large by (M+1)/M, and misses the wall values of u and theta_z.
+    def _mean_product(self, A, B):
+        """Volume average of a·b for two sine series (or two cosine series without a constant term)."""
+        return 0.5 * float(np.sum((np.conj(A) * B).real)) / self.Nx ** 2
     def kinetic_energy(self):
-        u, w = self.velocity()
-        return 0.5 * float(np.mean(u * u + w * w))
+        psih = self.om / self.K2
+        return 0.5 * self._mean_product(self.K2 * psih, psih)
     def nusselt_flux(self):
         """Nu from convective flux: Nu = 1 + <w theta> (volume average, nondim)."""
-        _, w = self.velocity()
-        return 1.0 + float(np.mean(w * self.bwd(self.th)))
+        return 1.0 + self._mean_product(-1j * self.KX * self.om / self.K2, self.th)
     def nusselt_dissipation(self):
         """Nu from thermal dissipation: exact steady relation Nu = <|grad T_total|^2>, T = 1 - z + theta.
         Independent estimator -> agreement is a heat-conservation audit."""
-        th_x = self.bwd(1j * self.KX * self.th)
-        th_z = self.bwd_cos(self.th * self.NP)         # d theta / dz on the grid
-        return float(np.mean(th_x ** 2 + (th_z - 1.0) ** 2))
+        return 1.0 + self._mean_product(self.K2 * self.th, self.th)      # <theta_z> = 0 between equal walls
     def finite(self):
         return bool(np.isfinite(self.om).all() and np.isfinite(self.th).all())
     def state_hash_arrays(self):

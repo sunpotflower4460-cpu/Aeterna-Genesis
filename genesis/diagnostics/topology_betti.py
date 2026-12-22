@@ -50,7 +50,10 @@ def _count_cells(mask):
 def betti3d(mask):
     """Return dict(b0,b1,b2,chi,genus) for a 3D binary region (padded so boundary cells are counted)."""
     m = np.pad(mask.astype(bool), 1)
-    _, b0 = ndimage.label(m)                                  # connected components (6-conn)
+    # Closed voxels that share a face, an edge OR a corner are one piece, exactly as V - E + F - C counts them
+    # (with face neighbours only, two voxels touching at an edge gave b0 = 2, chi = 1 and so a false tunnel).
+    # The background is open, so its pieces join through faces only.
+    _, b0 = ndimage.label(m, np.ones((3, 3, 3)))
     V, E, F, C = _count_cells(m)
     chi = V - E + F - C
     # cavities: background components not touching the padded boundary

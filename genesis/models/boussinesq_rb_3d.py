@@ -4,7 +4,7 @@
 **STATUS: EXPERIMENTAL / FRONTIER — not wired to any official Room.** The official G002 Room
 (rooms/official/room-g002-a) is the validated 2D convection (genesis/models/boussinesq_rb.py). This
 module is the honest, reproducible record of the attempted 3D promotion (docs/DIMENSION_POLICY.md):
-2D success is NOT auto-extrapolated to 3D; the 3D DNS must stand on its own, and here it does not yet.
+2D success is NOT auto-extrapolated to 3D; the 3D DNS must stand on its own, and here it is checked only near onset.
 
 What is VERIFIED (see tests/test_boussinesq_rb_3d.py):
   * The spectral machinery is exact: the 3/2 zero-padded transforms round-trip to ~1e-14, so the
@@ -14,18 +14,23 @@ What is VERIFIED (see tests/test_boussinesq_rb_3d.py):
   * SUBCRITICAL is correct and bounded: at Ra < Ra_c = 27*pi^4/4 the quiescent state is stable, the
     noise decays, and Nu -> 1 (pure conduction). Confirmed at Ra=300, N=16: Nu=1.0000, bounded.
 
-What is NOT yet achieved (the frontier):
-  * SUPERCRITICAL convection blows up at the resolutions affordable here. The blow-up time is
-    resolution/Ra-controlled (Ra=1000,N=16 -> t~2.3; Ra=800,N=20 -> t~5.2) and dt-INDEPENDENT
-    (cfl 0.4 vs 0.12 blow up at the same physical time), i.e. it is genuine UNDER-RESOLUTION, not
-    aliasing (already removed) nor a CFL error. A bounded, grid-converged 3D DNS at Ra a few times
-    critical needs N >= ~32-40 (and likely a more robust, e.g. semi-implicit-advection, integrator).
-    That is a compute/R&D step, not a bug -- left here, reproducible, for a higher-resolution run.
+  * SUPERCRITICAL convection is bounded and steady: Ra=1000, N=12 gives Nu = 1.7386, the same as the 2D solver
+    (tests/test_spectral_solvers.py).
+
+CORRECTION (2026-12-22). This file used to say that the supercritical blow-up was "genuine UNDER-RESOLUTION ... not a
+bug". That was wrong. There were two bugs, both invisible in the subcritical (linear, decaying) checks:
+  1. d/dz of a sine series was summed with the cosine SYNTHESIS matrix and vice versa. Sine modes start at m = 1 and
+     cosine modes at n = 0, so every vertical derivative inside the advection term was off by one mode.
+  2. The spectral state was never kept the transform of a REAL field: round-off left an imaginary part that the
+     products do not see but buoyancy amplifies (see core.fft.keep_real).
+What is still open: Ra well above onset and convergence in N have not been studied, so the module stays experimental.
 
 Formulation (free-slip walls, z in [0,1]): w,theta ~ sin(m pi z); u,v,p ~ cos(n pi z); x,y periodic.
 """
 
 import numpy as np
+
+from core.fft import keep_real
 
 MODEL_ID = "g002_boussinesq_convection_3d"      # same physics as g002; 3D, experimental
 RA_C = 27.0 * np.pi ** 4 / 4.0
@@ -54,6 +59,10 @@ class RB3D:
         Pz = int(np.ceil(1.5 * Nz)); self.Pz = Pz
         zf = (np.arange(Pz) + 0.5) / Pz
         self.Ssyn_f = np.sin(np.pi * np.outer(zf, ms)); self.Csyn_f = np.cos(np.pi * np.outer(zf, nc))
+        # d/dz of each basis function on the fine grid. The sine modes start at m = 1 and the cosine modes at n = 0,
+        # so a derivative must be summed with these matrices, never with the other basis' synthesis matrix.
+        self.Dsin_f = (ms * np.pi) * np.cos(np.pi * np.outer(zf, ms))
+        self.Dcos_f = (-nc * np.pi) * np.sin(np.pi * np.outer(zf, nc))
         self.Sana_f = (2.0 / Pz) * self.Ssyn_f.T
         cn = np.ones(Nz); cn[0] = 0.5; self.Cana_f = (2.0 / Pz) * (cn[:, None] * self.Csyn_f.T)
         self.mpi = (ms * np.pi)[None, None, :]; self.npi = (nc * np.pi)[None, None, :]
@@ -98,9 +107,9 @@ class RB3D:
     def _dx_fine(self, C, basis): return self._to_fine(1j * self.KX * C, basis)
     def _dy_fine(self, C, basis): return self._to_fine(1j * self.KY * C, basis)
     def _dz_fine_s(self, C):
-        return np.fft.ifft2(self._pad_h(np.einsum("xyz,jz->xyj", C * self.mpi, self.Csyn_f)), axes=(0, 1)).real
+        return np.fft.ifft2(self._pad_h(np.einsum("xyz,jz->xyj", C, self.Dsin_f)), axes=(0, 1)).real
     def _dz_fine_c(self, C):
-        return np.fft.ifft2(self._pad_h(np.einsum("xyz,jz->xyj", -C * self.npi, self.Ssyn_f)), axes=(0, 1)).real
+        return np.fft.ifft2(self._pad_h(np.einsum("xyz,jz->xyj", C, self.Dcos_f)), axes=(0, 1)).real
 
     def project(self):
         wz = self._fwd_c(self._dz_s(self.w))
@@ -133,6 +142,7 @@ class RB3D:
         Ru, Rv, Rw, Rt = self.rhs()
         self.u = Eu * self.u + pu * Ru; self.v = Eu * self.v + pu * Rv
         self.w = Ew * self.w + pw * Rw; self.th = Et * self.th + pt * Rt
+        self.u, self.v, self.w, self.th = (keep_real(A, (0, 1)) for A in (self.u, self.v, self.w, self.th))
         self.project()
         for A in (self.u, self.v, self.w, self.th):
             self._killny(A)

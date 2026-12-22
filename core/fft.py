@@ -37,6 +37,19 @@ def k_squared(L, dx=1.0):
     return kx ** 2 + ky ** 2
 
 
+def keep_real(F, axes):
+    """Spectral state of a REAL field with its round-off imaginary part removed: F(k) <- (F(k) + F(-k)*)/2.
+
+    A solver that keeps a real field in Fourier space and takes `.real` only inside its products never sees an
+    imaginary part, yet the linear terms still act on it. Where the law has a linear instability that part grows
+    from 1e-16 without the saturation the real field has, until it destroys the run. Apply after every step.
+    """
+    R = F
+    for ax in axes:
+        R = np.roll(np.flip(R, ax), 1, ax)
+    return 0.5 * (F + np.conj(R))
+
+
 def fft2(psi):
     return np.fft.fft2(psi)
 

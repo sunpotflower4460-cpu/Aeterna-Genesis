@@ -258,6 +258,8 @@ official 3D Room と 2D/AI 候補を混同しない・強い語を使わない�
 - **床（正直に）**：role E（外部**駆動**＝熱は環境として許容、外部**目標**なし）。reached_level=1（差・模様）。循環（Level 3 物理）は測定済みだが定常セルは並進しないため candidate=3（frontier）。
 - **次元（正直に）**：これは**検証済み 2D** Room。3D 昇格は別段階の監査（DIMENSION_POLICY）＝2D 成功を自動外挿しない。剛体壁・高 Ra 時間依存対流も別 Room。
 
+> **訂正（2026-12-22）**：次の段落の「純粋な解像度不足」と、上の Nu≈1.75 は誤り。3D の崩壊はプログラムの誤りで、直した。Nu は 1.7386（[点検の報告](reports/2026-12-22-solver-audit.md)）。
+
 **G002 3D 昇格の試み（frontier・正直な記録）：** 本物の 3D 壁付き RB を作り込むべく、`genesis/models/boussinesq_rb_3d.py`（**experimental**）に完全スペクトル自由すべり 3D ソルバ＋**3/2 ゼロ詰め de-aliasing**を実装。検証できたこと＝(1) de-aliasing 変換が厳密（roundtrip 誤差 ~3e-14）で非線形項が真に de-alias される、(2) **亜臨界**（Ra=300）は Nu→1.0000 で有界（伝導が正しく再現）。未達＝**超臨界**対流は入手可能な解像度（N≤24）で飽和近傍に崩れる。崩壊時刻は解像度/Ra で決まり（Ra=1000,N=16→t≈2.3／Ra=800,N=20→t≈5.2）**dt 非依存**（cfl 0.4 と 0.12 が同じ物理時刻で崩壊）＝aliasing でも CFL でもなく**純粋な解像度不足**。有界・格子収束の 3D DNS には N≳32〜40 とより頑健な時間積分（半陰的移流など）が必要＝バグでなく**計算資源/数値 R&D の段階**。ソルバとテスト（`tests/test_boussinesq_rb_3d.py`：変換厳密＋亜臨界有界のみを主張）を再現可能に保存し、正式 Room には未接続のまま frontier とする。
 
 | **PR-C** | **三番目の正式 Genesis Room（G003・相分離＋流体の共発展・2D）**：Model H（Cahn-Hilliard × Navier-Stokes）の忠実 2D 擬スペクトル DNS（`genesis/models/model_h.py`）を t=0・一様＋微小ノイズから途中介入なしで実行。 | 本 PR |

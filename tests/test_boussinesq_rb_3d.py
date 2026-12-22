@@ -6,8 +6,7 @@ down exactly what is trustworthy about it:
   1. its 3/2 dealiased spectral transforms round-trip to machine precision (products are truly dealiased);
   2. it reproduces the SUBCRITICAL regime correctly and boundedly (Ra < Ra_c -> Nu -> 1).
 
-Its supercritical convection is under-resolved at affordable N and is documented as a frontier in the
-module docstring -- deliberately NOT asserted here (it would not pass without N >= ~32)."""
+Supercritical convection near onset is checked in tests/test_spectral_solvers.py."""
 
 import os
 import sys

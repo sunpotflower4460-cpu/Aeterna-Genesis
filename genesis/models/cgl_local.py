@@ -26,7 +26,7 @@ def local_laplacian(z):
     return out
 
 
-def stable_dt(ndim, b, dx=1.0, safety=0.4, dt_min=0.002, dt_max=0.05):
+def stable_dt(ndim, b, dx=1.0, safety=0.4, dt_max=0.05):
     """Explicit-Euler stability bound for dA/dt superset (1+ib)*lap(A): |1+dt*g| <= 1 at the most negative
     periodic-stencil eigenvalue (-4*ndim/dx^2). Larger |b| tightens dt (imaginary part grows)."""
     lap_max = 4.0 * ndim / dx ** 2
@@ -34,7 +34,7 @@ def stable_dt(ndim, b, dx=1.0, safety=0.4, dt_min=0.002, dt_max=0.05):
     im_g = b * lap_max
     denom = re_g ** 2 + im_g ** 2
     dt = safety * (-2.0 * re_g) / denom if denom > 0 else dt_max
-    return float(min(max(dt, dt_min), dt_max))
+    return float(min(dt, dt_max))                 # never raised above the bound
 
 
 def make_initial(shape, noise_amplitude, rng):

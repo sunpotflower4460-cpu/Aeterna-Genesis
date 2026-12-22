@@ -25,6 +25,8 @@ Mass (integral of phi) is conserved to machine precision by the flux form.
 
 import numpy as np
 
+from core.fft import keep_real
+
 MODEL_ID = "g003_model_h_phase_field"
 
 DEFAULTS = {"kappa": 1.0, "M": 1.0, "nu": 1.0, "coupling": 1.0, "dt": 0.04,
@@ -79,14 +81,14 @@ class ModelH:
         phi3h = np.fft.fft2(phi ** 3)
         adv_phi = np.fft.fft2(u * phix + v * phiy) * self.mask
         expl = self.M * self.K2 * self.phih - self.M * self.K2 * phi3h - adv_phi
-        self.phih = (self.phih + dt * expl) / (1.0 + dt * self.M * self.kappa * self.K2 ** 2)
+        self.phih = keep_real((self.phih + dt * expl) / (1.0 + dt * self.M * self.kappa * self.K2 ** 2), (0, 1))
         # --- vorticity: capillary source + advection, viscosity by integrating factor ---
         source = self.C * (phiy * mux - phix * muy)                 # curl(-phi grad mu)_z
         adv_om = u * omx + v * omy
         Nom = np.fft.fft2(source - adv_om) * self.mask
         E = np.exp(-self.nu * self.K2 * dt)
         phi1 = np.where(self.K2 == 0, dt, np.expm1(-self.nu * self.K2 * dt) / (-self.nu * self.K2inv))
-        self.omh = E * self.omh + phi1 * Nom
+        self.omh = keep_real(E * self.omh + phi1 * Nom, (0, 1))
 
     # ---- diagnostics ----
     def mass(self):
