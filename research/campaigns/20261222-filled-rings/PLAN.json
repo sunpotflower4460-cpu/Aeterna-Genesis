@@ -1,0 +1,350 @@
+{
+ "version": 1,
+ "question": "A round drop of one superfluid at rest in another that does not mix with it, with a steady wind on the outer fluid. No hole, vortex or ring is placed and no rule mentions torus, division or number. Does the drop open into a torus, does the torus divide, and do its children open and divide again? 3D first, then 2D. Rungs R1, R3.",
+ "prior_access": "Pilots at 48^3 with seeds 1-2 (exploration/, pilot*.py) were read: 8 of 8 drops (amount 600-3000, W 0.5-0.9) opened a hole; most then divided and several children opened again; a placed filled ring divided without wind when its filling was twisted; dividing into exactly 4 was a grid effect (2-3 when tilted). W=0.7, amount 3000 were chosen because they gave the richest history. Known physics from memory, unverified: ink drops falling in water turn into rings that break into smaller drops (Thomson and Newall 1885), so the sequence itself is not claimed as new.",
+ "independent_unit": "One seed = one noise array and one sub-cell drop position. wind and stop with the same seed share the start.",
+ "inputs": "Two coupled Gross-Pitaevskii equations, g11=g22=1, g12=1.5, equal masses, gamma=0.2 on the outer fluid only, wind W=0.7 (sound speed 1), net flow of the outer fluid zero, nearest-neighbour stencil, RK4 dt=0.1, periodic 64^3. PLACED: law, wind, box, noise, one round drop. The drop's fluid is conserved: there is no food for its amount, so pieces must get smaller.",
+ "measurement": "Every 4 time units: connected pieces of fluid 2 (density>0.3, volume>=60); holes from the Euler number (shape.py); family tree by overlap (tree.py), a division needs two children still apart 3 frames later. torus = exactly one hole. Threshold 0.5 also reported.",
+ "alternatives": "Written before the runs. H1: in >=7/8 wind runs a piece with >=25% of the fluid is a torus for >=3 successive frames; 0/4 in calm. H2: >=7/8 wind runs have a division; 0/4 calm. H3: in >=5/8 wind runs there is a full turn: a piece born by division becomes a torus (>=2 frames) and then divides itself. H4: with the wind stopped at t=100 (before the hole) <=2/8 divide. H5: the amount of fluid 2 is kept to 1e-3 in every 3D run. Otherwise a miss. small, fine (grid 0.8, box 64) and flat2d are reported without prediction.",
+ "stopping": "All listed runs to T=400; non-finite fields are kept and reported.",
+ "tracked_inputs": [
+  "research/campaigns/20261222-filled-rings/solver.c",
+  "research/campaigns/20261222-filled-rings/fields.py",
+  "research/campaigns/20261222-filled-rings/shape.py",
+  "research/campaigns/20261222-filled-rings/tree.py",
+  "research/campaigns/20261222-filled-rings/run.py",
+  "research/campaigns/20261222-filled-rings/analyze.py",
+  "research/campaigns/20261222-vortex-lineage/common.py",
+  "research/campaigns/20261222-vortex-lineage/lineage.py"
+ ],
+ "cases": {
+  "wind-s223303": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223303,
+   "keep": true
+  },
+  "wind-s223307": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223307,
+   "keep": false
+  },
+  "wind-s223309": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223309,
+   "keep": false
+  },
+  "wind-s223313": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223313,
+   "keep": false
+  },
+  "wind-s223317": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223317,
+   "keep": false
+  },
+  "wind-s223319": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223319,
+   "keep": false
+  },
+  "wind-s223321": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223321,
+   "keep": false
+  },
+  "wind-s223327": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223327,
+   "keep": false
+  },
+  "stop-s223303": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 100,
+   "T": 400,
+   "seed": 223303
+  },
+  "stop-s223307": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 100,
+   "T": 400,
+   "seed": 223307
+  },
+  "stop-s223309": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 100,
+   "T": 400,
+   "seed": 223309
+  },
+  "stop-s223313": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 100,
+   "T": 400,
+   "seed": 223313
+  },
+  "stop-s223317": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 100,
+   "T": 400,
+   "seed": 223317
+  },
+  "stop-s223319": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 100,
+   "T": 400,
+   "seed": 223319
+  },
+  "stop-s223321": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 100,
+   "T": 400,
+   "seed": 223321
+  },
+  "stop-s223327": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 100,
+   "T": 400,
+   "seed": 223327
+  },
+  "calm-s223303": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223303
+  },
+  "small-s223303": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 800,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223303
+  },
+  "fine-s223303": {
+   "N": 80,
+   "h": 0.8,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223303
+  },
+  "calm-s223307": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223307
+  },
+  "small-s223307": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 800,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223307
+  },
+  "fine-s223307": {
+   "N": 80,
+   "h": 0.8,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223307
+  },
+  "calm-s223309": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223309
+  },
+  "small-s223309": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 800,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223309
+  },
+  "fine-s223309": {
+   "N": 80,
+   "h": 0.8,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223309
+  },
+  "calm-s223313": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223313
+  },
+  "small-s223313": {
+   "N": 64,
+   "h": 1,
+   "dim": 3,
+   "amount": 800,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223313
+  },
+  "fine-s223313": {
+   "N": 80,
+   "h": 0.8,
+   "dim": 3,
+   "amount": 3000,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223313
+  },
+  "flat2d-s223303": {
+   "N": 192,
+   "h": 1,
+   "dim": 2,
+   "amount": 300,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223303
+  },
+  "flat2d-s223307": {
+   "N": 192,
+   "h": 1,
+   "dim": 2,
+   "amount": 300,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223307
+  },
+  "flat2d-s223309": {
+   "N": 192,
+   "h": 1,
+   "dim": 2,
+   "amount": 300,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223309
+  },
+  "flat2d-s223313": {
+   "N": 192,
+   "h": 1,
+   "dim": 2,
+   "amount": 300,
+   "W": 0.7,
+   "toff": 1000000000.0,
+   "T": 400,
+   "seed": 223313
+  }
+ }
+}
