@@ -34,3 +34,7 @@ python experiments/e050_field_slow_field_basin_s2/field_slow_field_basin_s2.py  
 python experiments/e050_field_slow_field_basin_s2/field_slow_field_basin_s2.py --quick    # smoke
 pytest tests/test_e050_field_slow_field_basin_s2.py -q
 ```
+
+## 訂正メモ（2026-12-22 の点検）
+ここで「遅い場の記憶」とした余分なヒステリシスは、あとの e051 で、遅れのまったくない写し（s = |psi|² をその場でコピー）でも同じだけ出た（0.332 と 0.320、差 0.012 は判定の余裕 0.06 以下）。
+→ 余分なヒステリシスがあることは残るが、**記憶の証拠にはならない**。原因は遅れではなく結合の強さ。数字と保存データは一致している。一覧：[`docs/CORRECTIONS_2026-12-22.md`](../../docs/CORRECTIONS_2026-12-22.md)
