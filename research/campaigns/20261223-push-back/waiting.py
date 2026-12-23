@@ -27,11 +27,11 @@ def groups(q):
     return [g for g in out if 0 < sum(x["tw"] for x in g) < len(g)]
 
 
-def paired(q, T, seed=0):
+def paired(q, T, seed=0, N=20000):
     G = groups(q)
     if not G: return dict(rings_with_both=0)
-    M = [(np.array([[versus(c(x, T), c(y, T)) for y in g] for x in g]), np.array([x["tw"] for x in g])) for g in G]; st = lambda ls: float(np.mean([m[np.ix_(l, ~l)].mean() for (m, _), l in zip(M, ls)])); d = st([t for _, t in M]); rng = np.random.default_rng(seed); null = np.array([st([rng.permutation(t) for _, t in M]) for _ in range(20000)])
-    return dict(rings_with_both=len(G), score=round(d, 4), p_longer=float((1 + (null >= d - 1e-12).sum()) / 20001), p_shorter=float((1 + (null <= d + 1e-12).sum()) / 20001))
+    M = [(np.array([[versus(c(x, T), c(y, T)) for y in g] for x in g]), np.array([x["tw"] for x in g])) for g in G]; st = lambda ls: float(np.mean([m[np.ix_(l, ~l)].mean() for (m, _), l in zip(M, ls)])); d = st([t for _, t in M]); rng = np.random.default_rng(seed); null = np.array([st([rng.permutation(t) for _, t in M]) for _ in range(N)])
+    return dict(rings_with_both=len(G), score=round(d, 4), p_longer=float((1 + (null >= d - 1e-12).sum()) / (N + 1)), p_shorter=float((1 + (null <= d + 1e-12).sum()) / (N + 1)))
 
 
 def c(x, T): return (T, False) if x["end"] is None else (x["t_end"], x["end"] == "hole closed")
@@ -54,8 +54,8 @@ if __name__ == "__main__":
                 for s in range(30):
                     base = g.uniform(160, 500)
                     for k in range(4): tw = bool(g.random() < .4); t = 20 * round((base + g.normal() * 60 + gain * tw) / 20); q.append(dict(seed=s, at=np.zeros(3), tw=tw, end=None if t >= 600 else "hole closed", t_end=None if t >= 600 else t))
-                p.append(paired(q, 600, r)["p_longer"] if r < 6 or gain == 0 else 0)
-            print("made-up gain", gain, "p < .05 in", sum(x < .05 for x in p[:6 if gain else 20]), "of", 6 if gain else 20, "scores e.g.", paired(q, 600)["score"], mean_open([x for x in q if x["tw"]], 600)["mean_open_time"], mean_open([x for x in q if not x["tw"]], 600)["mean_open_time"])
+                p.append(paired(q, 600, r, 400)["p_longer"] if r < 6 or gain == 0 else 0)
+            print("made-up gain", gain, "p < .05 in", sum(x < .05 for x in p[:6 if gain else 20]), "of", 6 if gain else 20, "scores e.g.", paired(q, 600, 0, 400)["score"], mean_open([x for x in q if x["tw"]], 600)["mean_open_time"], mean_open([x for x in q if not x["tw"]], 600)["mean_open_time"])
     else:
         import readout
         o = {}
