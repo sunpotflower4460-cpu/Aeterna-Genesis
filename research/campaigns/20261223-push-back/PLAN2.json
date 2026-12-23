@@ -1,0 +1,780 @@
+{
+ "version": 1,
+ "why": "PLAN.json met its test on the coarse grid at one strength. Three gaps: fine grid (one ring with both kinds), one strength only, and what comes first, the turn going or the hole closing.",
+ "rule_from_user": "only the field before the breaking may be changed; nothing is touched after. order-* repeats stored runs exactly and only looks more often (every 2).",
+ "measurement": "readout.py unchanged (kind fixed at t=140, same ring, shuffled within a ring), fate at t=400. confirm.py reads.",
+ "test": "fine: difference >= .25 and p < .05 = 'also on the fine grid'. Strengths: the same thresholds, each strength by itself.",
+ "order_measure": "for each ring twisted at 140 that closed: t_slip = first time from which the turns read 0 until the end; t_close = first frame without the hole. Hole radius = big radius - tube. Speed of narrowing = least-squares slope of the hole radius over the 20 before t_slip, and from t_slip to t_close.",
+ "predictions": {
+  "C1": "fine: test met",
+  "C2": "b .7: difference > 0 with p < .05",
+  "C3": "b 1: nearly every hole closes (>= 80 % of untwisted) and the difference stays under .25",
+  "C4": "in at least 80 % of the closed twisted rings the turn is gone at least 4 before the hole closes",
+  "C5": "in at least 70 % of them the hole narrows faster after the turn has gone than before",
+  "C6": "the hole was already narrowing before the turn went in at least 70 % (so both happen: it shrinks, the turn slips, then it closes)"
+ },
+ "prior_access": "everything of PLAN.json including doubt.py, which already shows that most rings read 0 in the last stored frame before closing; C4 is therefore not blind. fine and b runs are new seeds.",
+ "independent_unit": "one soap seed",
+ "cases": {
+  "order-224901-3": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224901,
+   "hseed": 3,
+   "T": 220,
+   "every": 2
+  },
+  "order-224902-1": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224902,
+   "hseed": 1,
+   "T": 300,
+   "every": 2
+  },
+  "order-224902-3": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224902,
+   "hseed": 3,
+   "T": 340,
+   "every": 2
+  },
+  "order-224902-4": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224902,
+   "hseed": 4,
+   "T": 360,
+   "every": 2
+  },
+  "order-224904-3": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224904,
+   "hseed": 3,
+   "T": 420,
+   "every": 2
+  },
+  "order-224904-4": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224904,
+   "hseed": 4,
+   "T": 340,
+   "every": 2
+  },
+  "order-224905-1": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224905,
+   "hseed": 1,
+   "T": 260,
+   "every": 2
+  },
+  "order-224906-4": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224906,
+   "hseed": 4,
+   "T": 300,
+   "every": 2
+  },
+  "order-224907-1": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224907,
+   "hseed": 1,
+   "T": 200,
+   "every": 2
+  },
+  "order-224907-2": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224907,
+   "hseed": 2,
+   "T": 220,
+   "every": 2
+  },
+  "order-224908-2": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224908,
+   "hseed": 2,
+   "T": 300,
+   "every": 2
+  },
+  "order-224909-3": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224909,
+   "hseed": 3,
+   "T": 280,
+   "every": 2
+  },
+  "order-224909-4": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224909,
+   "hseed": 4,
+   "T": 220,
+   "every": 2
+  },
+  "order-224910-2": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224910,
+   "hseed": 2,
+   "T": 340,
+   "every": 2
+  },
+  "order-224911-3": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224911,
+   "hseed": 3,
+   "T": 220,
+   "every": 2
+  },
+  "order-224912-3": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224912,
+   "hseed": 3,
+   "T": 300,
+   "every": 2
+  },
+  "order-224912-4": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224912,
+   "hseed": 4,
+   "T": 200,
+   "every": 2
+  },
+  "b0.7-224931-1": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224931,
+   "hseed": 1,
+   "T": 400
+  },
+  "b1.0-224931-1": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224931,
+   "hseed": 1,
+   "T": 400
+  },
+  "b0.7-224931-2": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224931,
+   "hseed": 2,
+   "T": 400
+  },
+  "b1.0-224931-2": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224931,
+   "hseed": 2,
+   "T": 400
+  },
+  "b0.7-224931-3": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224931,
+   "hseed": 3,
+   "T": 400
+  },
+  "b1.0-224931-3": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224931,
+   "hseed": 3,
+   "T": 400
+  },
+  "b0.7-224931-4": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224931,
+   "hseed": 4,
+   "T": 400
+  },
+  "b1.0-224931-4": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224931,
+   "hseed": 4,
+   "T": 400
+  },
+  "b0.7-224932-1": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224932,
+   "hseed": 1,
+   "T": 400
+  },
+  "b1.0-224932-1": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224932,
+   "hseed": 1,
+   "T": 400
+  },
+  "b0.7-224932-2": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224932,
+   "hseed": 2,
+   "T": 400
+  },
+  "b1.0-224932-2": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224932,
+   "hseed": 2,
+   "T": 400
+  },
+  "b0.7-224932-3": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224932,
+   "hseed": 3,
+   "T": 400
+  },
+  "b1.0-224932-3": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224932,
+   "hseed": 3,
+   "T": 400
+  },
+  "b0.7-224932-4": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224932,
+   "hseed": 4,
+   "T": 400
+  },
+  "b1.0-224932-4": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224932,
+   "hseed": 4,
+   "T": 400
+  },
+  "b0.7-224933-1": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224933,
+   "hseed": 1,
+   "T": 400
+  },
+  "b1.0-224933-1": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224933,
+   "hseed": 1,
+   "T": 400
+  },
+  "b0.7-224933-2": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224933,
+   "hseed": 2,
+   "T": 400
+  },
+  "b1.0-224933-2": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224933,
+   "hseed": 2,
+   "T": 400
+  },
+  "b0.7-224933-3": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224933,
+   "hseed": 3,
+   "T": 400
+  },
+  "b1.0-224933-3": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224933,
+   "hseed": 3,
+   "T": 400
+  },
+  "b0.7-224933-4": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224933,
+   "hseed": 4,
+   "T": 400
+  },
+  "b1.0-224933-4": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224933,
+   "hseed": 4,
+   "T": 400
+  },
+  "b0.7-224934-1": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224934,
+   "hseed": 1,
+   "T": 400
+  },
+  "b1.0-224934-1": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224934,
+   "hseed": 1,
+   "T": 400
+  },
+  "b0.7-224934-2": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224934,
+   "hseed": 2,
+   "T": 400
+  },
+  "b1.0-224934-2": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224934,
+   "hseed": 2,
+   "T": 400
+  },
+  "b0.7-224934-3": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224934,
+   "hseed": 3,
+   "T": 400
+  },
+  "b1.0-224934-3": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224934,
+   "hseed": 3,
+   "T": 400
+  },
+  "b0.7-224934-4": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224934,
+   "hseed": 4,
+   "T": 400
+  },
+  "b1.0-224934-4": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224934,
+   "hseed": 4,
+   "T": 400
+  },
+  "b0.7-224935-1": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224935,
+   "hseed": 1,
+   "T": 400
+  },
+  "b1.0-224935-1": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224935,
+   "hseed": 1,
+   "T": 400
+  },
+  "b0.7-224935-2": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224935,
+   "hseed": 2,
+   "T": 400
+  },
+  "b1.0-224935-2": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224935,
+   "hseed": 2,
+   "T": 400
+  },
+  "b0.7-224935-3": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224935,
+   "hseed": 3,
+   "T": 400
+  },
+  "b1.0-224935-3": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224935,
+   "hseed": 3,
+   "T": 400
+  },
+  "b0.7-224935-4": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224935,
+   "hseed": 4,
+   "T": 400
+  },
+  "b1.0-224935-4": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224935,
+   "hseed": 4,
+   "T": 400
+  },
+  "b0.7-224936-1": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224936,
+   "hseed": 1,
+   "T": 400
+  },
+  "b1.0-224936-1": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224936,
+   "hseed": 1,
+   "T": 400
+  },
+  "b0.7-224936-2": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224936,
+   "hseed": 2,
+   "T": 400
+  },
+  "b1.0-224936-2": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224936,
+   "hseed": 2,
+   "T": 400
+  },
+  "b0.7-224936-3": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224936,
+   "hseed": 3,
+   "T": 400
+  },
+  "b1.0-224936-3": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224936,
+   "hseed": 3,
+   "T": 400
+  },
+  "b0.7-224936-4": {
+   "mean": -0.92,
+   "b": 0.7,
+   "seed": 224936,
+   "hseed": 4,
+   "T": 400
+  },
+  "b1.0-224936-4": {
+   "mean": -0.92,
+   "b": 1.0,
+   "seed": 224936,
+   "hseed": 4,
+   "T": 400
+  },
+  "fine-224941-1": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224941,
+   "hseed": 1,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224941-2": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224941,
+   "hseed": 2,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224941-3": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224941,
+   "hseed": 3,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224941-4": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224941,
+   "hseed": 4,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224942-1": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224942,
+   "hseed": 1,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224942-2": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224942,
+   "hseed": 2,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224942-3": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224942,
+   "hseed": 3,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224942-4": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224942,
+   "hseed": 4,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224943-1": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224943,
+   "hseed": 1,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224943-2": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224943,
+   "hseed": 2,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224943-3": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224943,
+   "hseed": 3,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224943-4": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224943,
+   "hseed": 4,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224944-1": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224944,
+   "hseed": 1,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224944-2": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224944,
+   "hseed": 2,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224944-3": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224944,
+   "hseed": 3,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224944-4": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224944,
+   "hseed": 4,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224945-1": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224945,
+   "hseed": 1,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224945-2": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224945,
+   "hseed": 2,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224945-3": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224945,
+   "hseed": 3,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224945-4": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224945,
+   "hseed": 4,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224946-1": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224946,
+   "hseed": 1,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224946-2": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224946,
+   "hseed": 2,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224946-3": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224946,
+   "hseed": 3,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224946-4": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224946,
+   "hseed": 4,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224947-1": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224947,
+   "hseed": 1,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224947-2": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224947,
+   "hseed": 2,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224947-3": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224947,
+   "hseed": 3,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224947-4": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224947,
+   "hseed": 4,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224948-1": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224948,
+   "hseed": 1,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224948-2": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224948,
+   "hseed": 2,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224948-3": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224948,
+   "hseed": 3,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  },
+  "fine-224948-4": {
+   "mean": -0.92,
+   "b": 0.85,
+   "seed": 224948,
+   "hseed": 4,
+   "T": 400,
+   "n": 72,
+   "h": 0.4
+  }
+ }
+}
