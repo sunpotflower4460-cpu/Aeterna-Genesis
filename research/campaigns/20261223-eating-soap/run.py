@@ -20,10 +20,26 @@ def read(F, T, ev, first=200, look=100):
     return dict(pieces=q["pieces"][::max(1, round(50 / ev))], looks=L, donuts=out, n_first=len(out), n_kept=sum(d["kept"] for d in out), plain_end=sum(d["ends"] == 1 for d in L[max(L)]), sizes_end=sorted([int(r["cells"]), int(r["handles"])] for r in tori.shape.report(F[-1] > 100, 20)))
 
 
+def fates(F, ev, first=200):
+    """every piece at t=first, by kind (ball/rod: no hole; donut: one hole; net: more or box-wide): what is it at the end? Followed by largest overlap. merged = two of them end in one piece."""
+    S = tori.shape; kind = lambda r: "net" if r["handles"] > 1 or tori.wraps(r["mask"]) else "donut" if r["handles"] == 1 else "solid"
+    P = S.report(F[round(first / ev)] > 100, 20); A = [dict(start=kind(r), cells0=int(r["cells"]), m=r["mask"]) for r in P]
+    for f in F[round(first / ev) + 1:]:
+        lab = S.pieces(f > 100)
+        for a in A:
+            if a["m"] is None: continue
+            c = np.bincount(lab[a["m"]]); c[0] = 0; a["m"] = lab == c.argmax() if c.max() > 0 else None
+    end = [(kind(r), r["mask"], int(r["cells"])) for r in S.report(F[-1] > 100, 20)]; out = []
+    for a in A:
+        k = next((i for i, e in enumerate(end) if a["m"] is not None and (e[1] & a["m"]).any()), None); out.append(dict(start=a["start"], cells0=a["cells0"], to=k, end=end[k][0] if k is not None else "gone", cells1=end[k][2] if k is not None else 0))
+    for o in out: o["merged"] = o["to"] is not None and sum(p["to"] == o["to"] for p in out) > 1
+    return out
+
+
 def one(a):
     name, c, D = a; t0 = time.time(); F, E = eat.grow(f"{D}/{name}", c["white"], c["mean"], c["kd"], c["kp"], c["T"], c["every"], c["seed"], c["eps"], n=c["n"], dim=c["dim"])
     r = dict(case=name, params=c, frames=len(F), fill=[round(float((f > 100).mean()), 4) for f in F[::4]], curve=[[float("%.6g" % v) for v in e] for e in E[::4]], core_sha256=hashlib.sha256(F.tobytes()).hexdigest())
-    if c["dim"] == 3: r.update(read(F, c["T"], c["every"]))
+    if c["dim"] == 3: r.update(read(F, c["T"], c["every"]), fates=fates(F, c["every"]))
     else: r["pieces_rings"] = [[k := ndimage.label(f > 100)[1], sum(ndimage.label(np.pad(ndimage.label(f > 100)[0][s] != i + 1, 1, constant_values=True))[1] > 1 for i, s in enumerate(ndimage.find_objects(ndimage.label(f > 100)[0])))] for f in F[::20]]
     r["seconds"] = round(time.time() - t0); (HERE / "evidence" / f"{name}.json").write_text(json.dumps(r)); return r
 
