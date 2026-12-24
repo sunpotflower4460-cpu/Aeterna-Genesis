@@ -1,9 +1,9 @@
 """go.py SET : whites with limited food. Per plain ring of t=100: fate (fate.py) and, every 4 while it lives, food taken (A, B), waste let out, the part of each on the hole side of the tube, and where on the ring (first moment)."""
-import json, sys, time
+import importlib.util, json, sys, time
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from fuel import H, grow, run, th
-import fate
+q = importlib.util.spec_from_file_location("fate_protect", H.parent / "20261224-does-breath-protect" / "fate.py"); fate = importlib.util.module_from_spec(q); q.loader.exec_module(fate)
 LAW = {**run.LAW, "un": .2, "hseed": 1, "ti": .4, "DF": .5, "r": 20.}
 def one(a):
     k, c, d = a; t0 = time.time(); P = {**LAW, **c}; T = P.get("T", 400)
