@@ -11,7 +11,7 @@ th = breath.th
 
 
 def grow(par, seed, T, n=32, h=.6, dt=.05, every=4, m=4, e1=2., e2=2., ti=.3, soap=True, react=True, u0=.45, energy=None):
-    a, B, tau, b, chi, D, Dy, mean = (float(par[x]) for x in ("a", "B", "tau", "b", "chi", "D", "Dy", "mean")); r = np.random.default_rng(seed); sh = (n,) * 3; u = 1e-2 * r.normal(size=sh); u += mean - u.mean(); r = np.random.default_rng([seed, 9, int(par.get("hseed", 0))]); no = float(par.get("noise", 1e-2)); X = a * np.maximum(1 + no * r.normal(size=sh), 0); Y = B / a * np.maximum(1 + no * r.normal(size=sh), 0)
+    a, B, tau, b, chi, D, Dy, mean = (float(par[x]) for x in ("a", "B", "tau", "b", "chi", "D", "Dy", "mean")); r = np.random.default_rng(seed); sh = (n,) * 3; u = float(par.get("un", 1e-2)) * r.normal(size=sh); u += mean - u.mean(); r = np.random.default_rng([seed, 9, int(par.get("hseed", 0))]); no = float(par.get("noise", 1e-2)); X = a * np.maximum(1 + no * r.normal(size=sh), 0); Y = B / a * np.maximum(1 + no * r.normal(size=sh), 0)
     if not soap: u[:] = u0
     q = 2 * np.pi * np.fft.fftfreq(n, h); g = np.meshgrid(q, q, 2 * np.pi * np.fft.rfftfreq(n, h), indexing="ij"); k2 = sum(x * x for x in g); ny = [np.where(abs(x) > np.pi / h - 1e-9, 0, x) * 1j for x in g]; S = k2 * (k2 * k2 + 4 * k2 + 6); bt = lambda Z: irfftn(Z, sh); U = rfftn(u); Uo = Go = None; dp = m * dt; O = []
     for i in range(round(T / dt) + 1):
