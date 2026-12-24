@@ -10,12 +10,13 @@ import breath
 th = breath.th
 
 
-def grow(par, seed, T, n=32, h=.6, dt=.05, every=4, m=4, e1=2., e2=2., ti=.3, soap=True, react=True, u0=.45, energy=None):
+def grow(par, seed, T, n=32, h=.6, dt=.05, every=4, m=4, e1=2., e2=2., ti=.3, soap=True, react=True, u0=.45, energy=None, full=None):
     a, B, tau, b, chi, D, Dy, mean = (float(par[x]) for x in ("a", "B", "tau", "b", "chi", "D", "Dy", "mean")); r = np.random.default_rng(seed); sh = (n,) * 3; u = float(par.get("un", 1e-2)) * r.normal(size=sh); u += mean - u.mean(); r = np.random.default_rng([seed, 9, int(par.get("hseed", 0))]); no = float(par.get("noise", 1e-2)); X = a * np.maximum(1 + no * r.normal(size=sh), 0); Y = B / a * np.maximum(1 + no * r.normal(size=sh), 0)
     if not soap: u[:] = u0
     q = 2 * np.pi * np.fft.fftfreq(n, h); g = np.meshgrid(q, q, 2 * np.pi * np.fft.rfftfreq(n, h), indexing="ij"); k2 = sum(x * x for x in g); ny = [np.where(abs(x) > np.pi / h - 1e-9, 0, x) * 1j for x in g]; S = k2 * (k2 * k2 + 4 * k2 + 6); bt = lambda Z: irfftn(Z, sh); U = rfftn(u); Uo = Go = None; dp = m * dt; O = []
     for i in range(round(T / dt) + 1):
         if i % round(every / dt) == 0: O.append((np.clip(100 * (u + 1), 0, 255).astype("u1"), X.astype("f4"), Y.astype("f4")))
+        if full is not None and i * dt >= full[0] - 1e-9 and i % full[1] == 0: full.append((u.copy(), X.copy(), Y.copy()))
         if energy is not None and i % 20 == 0: lu = bt(-k2 * U); w = lu - (u ** 3 - u + ti * (1 - u * u)); energy.append(float((w * w / 2 + e1 / 2 * u * lu - e2 * ((u * u - 1) ** 2 / 4 + ti * (u - u ** 3 / 3)) + b / chi * (X * np.log(np.maximum(X, 1e-12)) - X - chi * (1 + u) * X)).mean()))
         if i % m == 0:
             c = tau * th(u) * react; xy = X * X * Y; dr = sum(d * rfftn(X * bt(d * U)) for d in ny) if soap else 0
