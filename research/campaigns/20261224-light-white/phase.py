@@ -36,3 +36,5 @@ if __name__ == "__main__":
     s, jobs = sys.argv[1], int(sys.argv[2])
     if s == "a": go2({f"ph-g{g}-d{d}": dict(g0=g, d=d, seed=226201, T=300) for d in (.06, .3) for g in (2.8, 3.1, 3.5, 5.)}, "pilots", jobs)
     if s == "main": go2(json.loads((H / "PLAN_phase.json").read_text())["cases"], "evidence_phase", jobs)
+
+    if s == "long": go2(json.loads((H / "PLAN_phase_long.json").read_text())["cases"], "evidence_phase_long", jobs)
