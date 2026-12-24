@@ -43,3 +43,5 @@ def go(C, d, jobs):
 if __name__ == "__main__":
     s, jobs = sys.argv[1], int(sys.argv[2])
     if s == "a": go({f"a-g{g}-d{d}-{q}": dict(g0=g, d=d, seed=q) for q in (226001, 226002) for g, d in ((2.11, .06), (2.2, .06), (2.11, .2), (2.2, .02))}, "pilots", jobs)
+    if s == "b": go({f"b-S{S}-g{g}-{q}": dict(S0=S, cs=.5, g0=g, seed=q, n=48, T=500) for q in (226011,) for S in (5.2, 5.6, 6.) for g in (2.1, 2.105, 2.11, 2.12)}, "pilots", jobs)
+    if s == "main": go(json.loads((H / "PLAN.json").read_text())["cases"], "evidence", jobs)
