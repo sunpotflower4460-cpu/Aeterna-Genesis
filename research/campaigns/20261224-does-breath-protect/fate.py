@@ -8,7 +8,7 @@ import run
 from pilotr import tori, donut
 LAW = {**run.LAW, "un": .2}
 def pieces(U): return [(q["mask"], int(q["handles"]), tori.wraps(q["mask"])) for q in tori.shape.report(U > 100, 20)]
-def fates(O, ev=4, t0=100):
+def fates(O, ev=4, t0=100, look=None):
     out = []; live = []
     for m, k, w in pieces(O[t0 // ev][0]):
         if k == 1 and not w and donut.ends(m) == 1: live.append(dict(m=m, n0=int(m.sum()), at=[round(float(q), 1) for q in np.angle(np.exp(2j * np.pi * np.argwhere(m) / 48).mean(0)) * 48 / 2 / np.pi % 48], M=[]))
@@ -21,7 +21,9 @@ def fates(O, ev=4, t0=100):
             elif w or m.sum() > 1.35 * L["m"].sum(): L["fate"] = "joined"
             elif k == 0: L["fate"] = "closed"
             elif k > 1: L["fate"] = "branched"
-            else: L["m"] = m; L["M"].append(round(float(np.maximum(U[m] / 100. - .5, 0).sum()), 1)); nx.append(L); continue
+            else:
+                if look: look(L, i, m)
+                L["m"] = m; L["M"].append(round(float(np.maximum(U[m] / 100. - .5, 0).sum()), 1)); nx.append(L); continue
             L["t"] = i * ev
         live = nx
     for L in live: L["fate"] = "kept" if donut.ends(L["m"]) == 1 else "branched"; L["t"] = (len(O) - 1) * ev
