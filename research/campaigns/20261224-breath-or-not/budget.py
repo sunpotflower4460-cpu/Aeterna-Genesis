@@ -21,4 +21,6 @@ def one(a):
     k, s, b, react, T0 = a; full = [T0, 20]; run.rhythm.grow({**LAW, "b": b, "chi": 1.5 * b, "hseed": 1}, s, T0 + 90, n=n, react=react, full=full); S = full[2:]; np.savez_compressed(f"{DIR}/full-{k}.npz", u=np.array([x[0] for x in S], "f4"), X=np.array([x[1] for x in S], "f4"), Y=np.array([x[2] for x in S], "f4")); return k
 CASES = {"b0.2": (-.2, True), "b0.1": (-.1, True), "still": (-.1, False)}
 if __name__ == "__main__":
-    with ProcessPoolExecutor(4) as ex: print(*ex.map(one, [(k, 225101, b, r, 300) for k, (b, r) in CASES.items()]))
+    import sys
+    J = [(f"b{abs(b)}-{s}", s, b, True, 300) for s in (225103, 225104, 225102) for b in (-.2, -.1)] if sys.argv[1:] == ["more"] else [(k, 225101, b, r, 300) for k, (b, r) in CASES.items()]
+    with ProcessPoolExecutor(4) as ex: print(*ex.map(one, J))
