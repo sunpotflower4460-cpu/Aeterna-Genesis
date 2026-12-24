@@ -3,6 +3,7 @@ import json, sys, time
 from concurrent.futures import ProcessPoolExecutor
 from scipy.ndimage import binary_dilation
 from scout import *
+import fast; OLD_ENDS = donut.ends; donut.ends = fast.make(donut.whole)  # same answer, much faster (fast.py tests it)
 LAW = {**BASE, "g0": 2.11, "S0": 3.}; EV = 4
 def turns(ph):
     w = lambda q: (q + np.pi) % (2 * np.pi) - np.pi; o = np.zeros(ph.shape, bool)
