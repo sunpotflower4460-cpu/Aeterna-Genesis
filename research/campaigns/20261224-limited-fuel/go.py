@@ -24,3 +24,4 @@ if __name__ == "__main__":
     s = sys.argv[1]
     if s == "a": go({f"a-{n}-{r}-{q}": dict(seed=q, r=r, **c) for q in (225204,) for r in (20., 1., .3, .1, .03) for n, c in dict(push={}, nopush=dict(b=0., chi=0.)).items()}, "pilots")
     if s == "main": go(json.loads((H / "PLAN.json").read_text())["cases"], "evidence")
+    if s == "b": go({f"b-{n}-{r}-{q}": dict(seed=q, r=r, **(dict(b=0., chi=0.) if n == "nopush" else {})) for n, r, q in [("nopush", r, q) for r in (20., .1, .03) for q in (225205, 225206)] + [("push", .03, 225205), ("push", .01, 225205)]}, "pilots")
