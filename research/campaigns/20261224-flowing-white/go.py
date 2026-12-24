@@ -39,3 +39,5 @@ if __name__ == "__main__":
     if s == "a": go({f"a-{e}-D{D}-{q}": dict(seed=q, eta=e, DF=D) for q in (225601,) for D in (.5, .1) for e in ("inf", 10., 1., .1)}, "pilots")
     if s == "b": go({f"b-0.3-D0.1-{q}": dict(seed=q, eta=.3, DF=.1) for q in (225601, 225602)}, "pilots", 2)
     if s == "main": go(json.loads((H / "PLAN.json").read_text())["cases"], "evidence", int(sys.argv[2]))
+
+    if s == "long": go(json.loads((H / "PLAN_long.json").read_text())["cases"], "evidence_long", int(sys.argv[2]))
