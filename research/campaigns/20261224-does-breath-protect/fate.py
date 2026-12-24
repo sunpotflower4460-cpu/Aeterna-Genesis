@@ -40,3 +40,6 @@ if __name__ == "__main__":
     if sys.argv[1] == "a": go({f"a-{n}-{s}": {**st, **c, "seed": s} for s in (225201,) for n, c in dict(m90=dict(mean=-.90), m88=dict(mean=-.88), ti2=dict(ti=.2), ti4=dict(ti=.4), e2lo=dict(e2=1.6), e2hi=dict(e2=2.4), e1lo=dict(e1=1.6), e1hi=dict(e1=2.4)).items()}, "pilots")
     if sys.argv[1] == "b": go({f"b-{n}-{s}": {**st, **c, "seed": s} for n, c in {"ti33": dict(ti=.33), "ti35": dict(ti=.35), "ti37": dict(ti=.37), "ti40e24": dict(ti=.4, e1=2.4)}.items() for s in (225201, 225202, 225203)}, "pilots")
     if sys.argv[1] == "c": go({f"c-{n}-{s}": dict(ti=.4, b=-.2, chi=-.3, hseed=1, seed=s, react=r) for s in (225204, 225205, 225206, 225207) for n, r in (("still", False), ("beat", True))}, "pilots")
+    if sys.argv[1] == "d": go({f"d-{n}-{s}": {"b": -.2, "chi": -.3, "hseed": 1, "seed": s, **c} for s in (225204, 225205) for n, c in dict(steady=dict(ti=.4, B=1.5), plusbeat=dict(ti=.4, b=.2, chi=.3), plusstill=dict(ti=.4, b=.2, chi=.3, react=False), halfbeat=dict(ti=.4, b=-.1, chi=-.15)).items()}, "pilots")
+    if sys.argv[1] == "e": go({f"e-{n}-{s}": {"b": -.2, "chi": -.3, "hseed": 1, "seed": s, "mean": -.89, **c} for s in (225204, 225205) for n, c in dict(beat={}, still=dict(react=False)).items()}, "pilots")
+    if sys.argv[1] == "main": go(json.loads((H / "PLAN.json").read_text())["cases"], "evidence")
