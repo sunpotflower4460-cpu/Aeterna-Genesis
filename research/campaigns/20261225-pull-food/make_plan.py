@@ -1,6 +1,6 @@
 import json
 b=dict(cb=.06,a0=1.,kd=.003,T0=200,r=.2,B=2.1); G={}; S=range(226001,226007)
-def add(g,S,**c): G.update({f"{g}-{s}":{**b,**c,"seed":s} for s in S})
+def add(name,S,**c): G.update({f"{name}-{s}":{**b,**c,"seed":s} for s in S})
 for q,c in (("now",{"g":-.3}),("avg",{"g":-.3,"tm":200.})):
     add(f"fed_{q}",S,kp=.0095,T=1000,**c); add(f"hungry_{q}",S,kp=.008,T=1400,**c)
     add(f"plus_{q}",S[:3],kp=.0095,T=600,**{**c,"g":.3}); add(f"half_{q}",S[:1],kp=.0095,T=600,dt=.025,**c)
