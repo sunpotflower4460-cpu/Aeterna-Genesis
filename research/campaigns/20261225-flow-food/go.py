@@ -37,4 +37,5 @@ def go(C, d, jobs):
     (H / d).mkdir(exist_ok=True)
     with ProcessPoolExecutor(jobs) as ex:
         for r in ex.map(one, [(k, c, d) for k, c in C.items() if not (H / d / f"{k}.json").exists()]): print(*say(r), flush=True)
-if __name__ == "__main__": go(json.loads((H / "PLAN_beat.json").read_text())[sys.argv[1]] if sys.argv[1] in ("ladder", "confirm") else json.loads((H / "PLAN_push.json").read_text())["cases"] if sys.argv[1] == "push" else json.loads((H / "PLAN_pilot.json").read_text())[sys.argv[1]], "pilots", int(sys.argv[2]))
+if __name__ == "__main__" and sys.argv[1] == "sure": go(json.loads((H / "PLAN_sure.json").read_text())["cases"], "evidence", int(sys.argv[2]))
+elif __name__ == "__main__": go(json.loads((H / "PLAN_beat.json").read_text())[sys.argv[1]] if sys.argv[1] in ("ladder", "confirm") else json.loads((H / "PLAN_push.json").read_text())["cases"] if sys.argv[1] == "push" else json.loads((H / "PLAN_pilot.json").read_text())[sys.argv[1]], "pilots", int(sys.argv[2]))
