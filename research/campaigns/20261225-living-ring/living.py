@@ -3,6 +3,7 @@
   thin broth: soap molecules also come in evenly, kd cb at every place (cb = the thin amount that would be there without any food; 0 = none).
   so food A -> X -> soap -> W: matter A + X + Y + c + W is conserved but for what comes in (A) and goes out (W) outside the soap. kp = kd = 0: bit-identical to flow2.py (test.py).
   A single soap molecule lives 1/kd on average whatever piece it is in: of the soap there at t0 at most exp(-kd (t - t0)) is left. No dye is needed.
+  par["slim"]: kept frames without the flow, budget as box means (all, in soap) only: less memory, same run.
   PUT IN: the two rates, even. NOT put in: where soap is made, how big a piece is, whether it lasts, any beat."""
 import sys
 from pathlib import Path
@@ -39,7 +40,7 @@ def grow(par, seed, T, n=48, h=.6, dt=.05, every=4, m=4, e1=2., e2=2., ti=.3, re
         W1, W2 = u ** 3 - u + ti * (1 - u * u), 3 * u * u - 1 - 2 * ti * u; lu = bt(-k2 * U); w = lu - W1; mu = bt(-k2 * rfftn(w)) - W2 * w + e1 * lu - e2 * W1; G = 0
         if fl:
             du = [bt(d * U) for d in ny]; F = [rfftn(mu * x) for x in du]; s = sum(d * f for d, f in zip(ny, F)) * ik; V = [(f + d * s) * ik / eta for d, f in zip(ny, F)]; v = [bt(x) for x in V]; G = G - rfftn(sum(p * x for p, x in zip(v, du)))
-        if now >= nout * every - 1e-6: nout += 1; O.append((np.clip(100 * (u + 1), 0, 255).astype("u1"), *(q.astype("f4") for q in (X, Y, A, B, W)), np.array(v, "f4")) + ((Z8.copy(),) if budget else ())); Z8 = np.zeros_like(Z8) if budget else None
+        if now >= nout * every - 1e-6: nout += 1; O.append((np.clip(100 * (u + 1), 0, 255).astype("u1"), *(q.astype("f4") for q in (X, Y, A, B, W)), np.array(v, "f4") if not par.get("slim") else 0) + (() if not budget else (np.stack([Z8.reshape(8, -1).mean(1), (Z8 * (u > 0)).reshape(8, -1).mean(1)]),) if par.get("slim") else (Z8.copy(),))); Z8 = np.zeros_like(Z8) if budget else None
         if book is not None and i % 20 == 0: book.append((now, float((w * w / 2 + e1 / 2 * u * lu - e2 * ((u * u - 1) ** 2 / 4 + ti * (u - u ** 3 / 3)) + b / chi * (X * np.log(np.maximum(X, 1e-12)) - X - chi * (1 + u) * X)).mean()), float((X + Y + A + W).mean()), float(np.sqrt(sum(p * p for p in v).mean())), float(max(abs(p).max() for p in v)), float(-sum((p * bt(-k2 * rfftn(p))).mean() for p in v) * eta) if fl else 0.))
         if j % m == 0:
             t_ = th(u); c = dp * tau * t_ * react; xy = c * X * X * Y; f1, f2, f3 = c * A, c * B * X, c * X; dr = sum(d * rfftn(X * bt(d * U)) for d in ny) if b else 0; cr = [0] * 5; vf = None
