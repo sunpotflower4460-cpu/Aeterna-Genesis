@@ -1,6 +1,8 @@
 """pull.py : 20261225-living-ring/living.py + ONE term in the energy of the dissolved molecules: g A X (food A and product X attract if g < 0), the same at every place and time.
   From this single energy both move:  A gets + DF g div(A grad X) ,  X gets + D g div(X grad A)   (each with its own mobility; nothing is made or lost).
-  In an even white all gradients are 0, so the term does nothing there. g = 0: bit-identical to living.py (test.py).
+  In an even white all gradients are 0, so the term does nothing there. g = 0, wash = 0: bit-identical to living.py (test.py).
+  par["wash"] = 1: X and Y that have leaked out of the soap leave with the same rate r (1 - th(u)) as the waste (before, only the waste left and the X of the first white stayed outside for ever).
+  par["tm"] > 0 is a CONTROL, not a law of nature: A is pulled by M, the running average of X over a time tm (dM/dt = (X - M)/tm): the same pull on average, without the beat in it.
   PUT IN: that A and X attract, how strongly. NOT put in: any beat, any direction, that a beat brings more than a steady X.
 --- living.py : 20261225-flow-food/flow2.py + the soap itself is made from the product of the chemistry and falls apart, by the same law at EVERY place and time:
      X -> soap  (rate kp th(u) X: inside soap like all the other reactions)      soap -> waste W  (rate kd c),   c = (u - U0)/2 = amount of soap, U0 = -1.3 (as in 20261223-eating-soap)
@@ -32,12 +34,12 @@ def finer(q, n):
 
 
 def grow(par, seed, T, n=48, h=.6, dt=.05, every=4, m=4, e1=2., e2=2., ti=.3, react=True, book=None, soft=((.1, .0005), (1., .0025)), watch=None, budget=False, n0=None):
-    a, B0, tau, b, chi, D, Dy, mean, rr, DF, eta = (float(par[x]) for x in ("a", "B", "tau", "b", "chi", "D", "Dy", "mean", "r", "DF", "eta")); out = bool(par.get("out", False)); fl = np.isfinite(eta); g_ = float(par.get("g", 0)); kp, kd, cb = float(par.get("kp", 0)), float(par.get("kd", 0)), float(par.get("cb", 0)); src = 0; r = np.random.default_rng(seed); sh0 = (n,) * 3; n0 = n0 or n; sh = (n0,) * 3; u = float(par.get("un", 1e-2)) * r.normal(size=sh); u += mean - u.mean(); r = np.random.default_rng([seed, 9, int(par.get("hseed", 0))]); no = float(par.get("noise", 1e-2)); X = a * np.maximum(1 + no * r.normal(size=sh), 0); Y = B0 / a * np.maximum(1 + no * r.normal(size=sh), 0)
+    a, B0, tau, b, chi, D, Dy, mean, rr, DF, eta = (float(par[x]) for x in ("a", "B", "tau", "b", "chi", "D", "Dy", "mean", "r", "DF", "eta")); out = bool(par.get("out", False)); fl = np.isfinite(eta); g_ = float(par.get("g", 0)); ws = float(par.get("wash", 0)); tm = float(par.get("tm", 0)); kp, kd, cb = float(par.get("kp", 0)), float(par.get("kd", 0)), float(par.get("cb", 0)); src = 0; r = np.random.default_rng(seed); sh0 = (n,) * 3; n0 = n0 or n; sh = (n0,) * 3; u = float(par.get("un", 1e-2)) * r.normal(size=sh); u += mean - u.mean(); r = np.random.default_rng([seed, 9, int(par.get("hseed", 0))]); no = float(par.get("noise", 1e-2)); X = a * np.maximum(1 + no * r.normal(size=sh), 0); Y = B0 / a * np.maximum(1 + no * r.normal(size=sh), 0)
     if n0 != n: u, X, Y = (finer(q, n) for q in (u, X, Y)); X, Y = np.maximum(X, 0), np.maximum(Y, 0)
     sh = sh0; Z8 = np.zeros((8, n, n, n), "f4") if budget else None
     A, B, W = np.full(sh, a * float(par.get("a0", 1))), np.full(sh, B0), np.zeros(sh); q = 2 * np.pi * np.fft.fftfreq(n, h); g = np.meshgrid(q, q, 2 * np.pi * np.fft.rfftfreq(n, h), indexing="ij"); k2 = sum(x * x for x in g); ny = [np.where(abs(x) > np.pi / h - 1e-9, 0, x) * 1j for x in g]; kk = sum(abs(x) ** 2 for x in ny); ik = np.where(kk > 0, 1 / np.where(kk > 0, kk, 1), 0); gf = [(np.exp(1j * x * h) - 1) / h for x in g]; gg = sum(abs(x) ** 2 for x in gf); ig = np.where(gg > 0, 1 / np.where(gg > 0, gg, 1), 0); hs = [np.where(abs(x) > np.pi / h - 1e-9, 0, np.exp(.5j * x * h)) for x in g]; S = k2 * (k2 * k2 + 4 * k2 + 6); bt = lambda Z: irfftn(Z, sh); U = rfftn(u); Uo = Go = None; dp = m * dt; O = []; rI = 0 if out else rr; v = [np.zeros(sh)] * 3; clock = 0.; plan = []
     for t1, d1 in soft: plan += [d1] * round((t1 - clock) / d1); clock = t1
-    plan += [dt] * (round((T - clock) / dt) + 1); now = 0.; big = dt; nout = 0; j = 0
+    plan += [dt] * (round((T - clock) / dt) + 1); M = None; now = 0.; big = dt; nout = 0; j = 0
     for i, dt in enumerate(plan):
         if i and dt != plan[i - 1]: Uo = Go = None; j = 0
         dp = m * dt; den = 1 + dp * (DF * k2 + rI)
@@ -48,11 +50,12 @@ def grow(par, seed, T, n=48, h=.6, dt=.05, every=4, m=4, e1=2., e2=2., ti=.3, re
         if book is not None and i % 20 == 0: book.append((now, float((w * w / 2 + e1 / 2 * u * lu - e2 * ((u * u - 1) ** 2 / 4 + ti * (u - u ** 3 / 3)) + b / chi * (X * np.log(np.maximum(X, 1e-12)) - X - chi * (1 + u) * X)).mean()), float((X + Y + A + W).mean()), float(np.sqrt(sum(p * p for p in v).mean())), float(max(abs(p).max() for p in v)), float(-sum((p * bt(-k2 * rfftn(p))).mean() for p in v) * eta) if fl else 0.))
         if j % m == 0:
             t_ = th(u); c = dp * tau * t_ * react; xy = c * X * X * Y; f1, f2, f3 = c * A, c * B * X, c * X; dr = sum(d * rfftn(X * bt(d * U)) for d in ny) if b else 0; cr = [0] * 5; vf = None; pa = px = 0
-            if g_: ax_ = [(d, bt(d * q_), bt(d * z_)) for q_, z_ in [(rfftn(X), rfftn(A))] for d in ny]; pa = dp * DF * g_ * sum(d * rfftn(A * gx) for d, gx, _ in ax_); px = dp * D * g_ * sum(d * rfftn(X * ga) for d, _, ga in ax_)
+            if tm: M = X.copy() if M is None else (M + dp / tm * X) / (1 + dp / tm)
+            if g_: ax_ = [(d, bt(d * q_), bt(d * z_)) for q_, z_ in [(rfftn(M if tm else X), rfftn(A))] for d in ny]; pa = dp * DF * g_ * sum(d * rfftn(A * gx) for d, gx, _ in ax_); px = dp * D * g_ * sum(d * rfftn(X * ga) for d, _, ga in ax_)
             if fl: Ff = [f * e for f, e in zip(F, hs)]; sf = sum(np.conj(q) * f for q, f in zip(gf, Ff)) * ig; vf = [bt((f - q * sf) * ig / eta) for q, f in zip(gf, Ff)]; cr = [carry(C, vf, dp / h) for C in (X, Y, A, B, W)]
-            ro = dp * rr * np.maximum(1 - t_, 0) if out else 0; made = dp * kp * t_ * X if kp else 0; lost = dp * kd * ((u - U0) / 2 - cb) if kd else 0; src = rfftn(2 * (made - lost) / dp) if kp or kd else 0; fa, fb, fw = (ro * (a - A), ro * (B0 - B), -ro * W) if out else (dp * rr * a, dp * rr * B0, 0)
+            ro = dp * rr * np.maximum(1 - t_, 0) if out else 0; wx = ws * ro; made = dp * kp * t_ * X if kp else 0; lost = dp * kd * ((u - U0) / 2 - cb) if kd else 0; src = rfftn(2 * (made - lost) / dp) if kp or kd else 0; fa, fb, fw = (ro * (a - A), ro * (B0 - B), -ro * W) if out else (dp * rr * a, dp * rr * B0, 0)
             if budget: A0, B0_ = A, B
-            X, Y, A, B, W = (np.maximum(q, 0) for q in (bt((rfftn(X + f1 - f2 - f3 + xy + cr[0] - made) - dp * D * chi * dr + px) / (1 + dp * D * k2)), bt(rfftn(Y + f2 - xy + cr[1]) / (1 + dp * Dy * k2)), bt((rfftn(A - f1 + fa + cr[2]) + pa) / den), bt(rfftn(B - f2 + fb + cr[3]) / den), bt(rfftn(W + f3 + fw + cr[4] + lost) / den)))
+            X, Y, A, B, W = (np.maximum(q, 0) for q in (bt((rfftn(X + f1 - f2 - f3 + xy + cr[0] - made - wx * X) - dp * D * chi * dr + px) / (1 + dp * D * k2)), bt(rfftn(Y + f2 - xy + cr[1] - wx * Y) / (1 + dp * Dy * k2)), bt((rfftn(A - f1 + fa + cr[2]) + pa) / den), bt(rfftn(B - f2 + fb + cr[3]) / den), bt(rfftn(W + f3 + fw + cr[4] + lost) / den)))
             if budget:   # A, B are solved with the new value in the spreading term: spread = change - (all the rest)
                 for q, (o_, n_, f_, c_, k_) in enumerate(((A0, A, f1, cr[2], fa), (B0_, B, f2, cr[3], fb))): k_ = k_ - dp * rI * n_; Z8[4 * q] += f_; Z8[4 * q + 1] += c_; Z8[4 * q + 2] += n_ - o_ + f_ - c_ - k_; Z8[4 * q + 3] += k_
             if watch is not None: watch(now, u, vf, dp)

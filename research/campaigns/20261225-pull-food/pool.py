@@ -1,0 +1,5 @@
+"""pool.py B KP R : small box, law of 20261225-living-ring (g 0, wash 0): is the X, Y left outside from the first white being used up? box means"""
+import sys, numpy as np, pull
+B, kp, r = map(float, sys.argv[1:4]); L = {**pull.run.LAW, "un": .2, "hseed": 1, "b": -.2, "chi": -.3, "DF": .1, "r": r, "eta": "inf", "out": True, "noise": .3, "mean": -.92, "kp": kp, "kd": .003, "cb": .06, "a0": 1., "slim": True, "B": B}
+C = []; O = pull.grow(L, 1, 1600, n=24, ti=.3, budget=True, watch=lambda now, u, vf, dp: C.append((now, (u.mean() + 1.3) / 2))); C = np.array(C); t = [0, 200, 400, 800, 1200, 1600]
+print("B", B, "kp", kp, "r", r, "| t", t, "| X box", [round(float(O[q // 4][1].mean()), 3) for q in t], "| Y box", [round(float(O[q // 4][2].mean()), 3) for q in t], "| X out of soap", [round(float(O[q // 4][1][O[q // 4][0] < 40].mean()), 3) for q in t], "| Y out", [round(float(O[q // 4][2][O[q // 4][0] < 40].mean()), 3) for q in t], "| soap", [round(float(np.interp(q, C[:, 0], C[:, 1])), 3) for q in t], "| A eaten 200-1600 %.3f" % sum(o[7][0, 0] for o in O[51:]))
