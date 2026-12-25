@@ -8,7 +8,7 @@ from uniform import beats
 def track(O, t0=400, ev=4):
     import go; f = go.fate; live, out = [], []
     for m, k, w in f.pieces(O[t0 // ev][0]):
-        if not w and (k == 0 or (k == 1 and f.donut.ends(m) == 1)): L = dict(kind="ring" if k else "ball", k=k, m=m, cells=int(m.sum()), X=[], soap=[]); live.append(L); out.append(L)
+        if not w and (k == 0 or (k == 1 and f.donut.ends(m) == 1)): L = dict(kind="ring" if k else "ball", at=[round(float(q), 1) for q in np.angle(np.exp(2j * np.pi * np.argwhere(m) / m.shape[0]).mean(0)) * m.shape[0] / 2 / np.pi % m.shape[0]], k=k, m=m, cells=int(m.sum()), X=[], soap=[]); live.append(L); out.append(L)
     for i in range(t0 // ev, len(O)):
         P = f.pieces(O[i][0]); nx = []
         for L in live:
