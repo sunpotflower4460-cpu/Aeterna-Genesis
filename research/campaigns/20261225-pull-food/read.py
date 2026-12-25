@@ -13,6 +13,7 @@ def lines(o):
     L["P2"] = q("fed"); L["P2 hungry (told, not a line)"] = q("hungry"); e = np.array([(x or np.nan) - (y or np.nan) for x, y in zip(v("hungry_now", "lost_at"), v("hungry_avg", "lost_at"))]); e = e[np.isfinite(e)]
     L["P3"] = ["helps" if len(e) >= 5 and (e > 0).sum() >= len(e) - 1 and np.median(e) >= 50 else "harms" if len(e) >= 5 and (e < 0).sum() >= len(e) - 1 and np.median(e) <= -50 else "undecided", e.tolist()]
     for k, g in (("P4", "fed_now"), ("P4 avg", "fed_avg"), ("P4 none", "fed_none")): K, N = sum(v(g, "kept")), sum(v(g, "rings")); L[k] = [bool(N and K / N >= .8 and sum(v(g, "beating")) >= .8 * K), f'kept {K}/{N}, beating late {sum(v(g, "beating"))}']
+    for g in ("plus", "half"): L[g + " (told, not a line)"] = [(k[-6:], round(o[k]["per_soap"] / o[k.replace("now", "avg")]["per_soap"], 4), "link", round(o[k]["link"], 2), round(o[k.replace("now", "avg")]["link"], 2)) for k in o if k.startswith(g + "_now")]
     L["answer"] = "the beat brings food and keeps the ring" if (L["P1"][0], L["P2"][0], L["P3"][0]) == (True, "brings", "helps") else "in and out with the beat, but nothing more in all" if L["P1"][0] and L["P2"][0] in ("nothing", "takes") and L["P3"][0] != "helps" else "cannot be decided"; return L
 if __name__ == "__main__":
     o = {k: look(json.loads((H / "evidence" / f"{k}.json").read_text())) for k in PL["cases"] if (H / "evidence" / f"{k}.json").exists()}
