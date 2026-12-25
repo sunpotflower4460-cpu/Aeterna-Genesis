@@ -77,4 +77,4 @@ if __name__ == "__main__" and len(sys.argv) == 1:
     # described only, no line
     per = np.array([np.polyfit(np.arange(M.shape[1]), m, 1)[0] for m in M]); o["spacing_of_each"] = per.round(2).tolist(); o["size_of_each"] = np.round(Z, 0).tolist(); o["box_of_each"] = [f"{['flow','none'][x]}-{y}" for x, y in zip(g, b)]; o["spacing_vs_size"] = [float(v) for v in spearmanr(per, Z)]
     T = rec("long-flow-225701")["tracks"]; K = [(x["kind"], rises(x["X"], 400), float(np.mean(x["soap"]))) for x in T if x["end"] == "kept"]; o["long_all"] = [dict(kind=k, size=z, rises=t.round(2).tolist()) for k, t, z in K]; o["long_rings_since_100"] = [x.round(2).tolist() for x in q]
-    (H / "result.json").write_text(json.dumps(o, indent=1)); print(json.dumps({k: v for k, v in o.items() if k not in ("long_all", "long_rings_since_100")}, indent=None).replace('}, ', '},\n '))
+    (H / "result.json").write_text(json.dumps(o, indent=1, default=lambda v: v.item())); print(json.dumps({k: v for k, v in o.items() if k not in ("long_all", "long_rings_since_100")}, default=lambda v: v.item()).replace('}, ', '},\n '))
