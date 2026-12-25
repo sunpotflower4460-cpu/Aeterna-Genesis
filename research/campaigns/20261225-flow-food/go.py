@@ -4,6 +4,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from flow2 import H, grow, run, th
 from dye import Dye
+import beat
 q_ = importlib.util.spec_from_file_location("fate_protect", H.parent / "20261224-does-breath-protect" / "fate.py"); fate = importlib.util.module_from_spec(q_); q_.loader.exec_module(fate)
 LAW = {**run.LAW, "un": .2, "hseed": 1, "ti": .3, "b": -.2, "chi": -.3, "DF": .1, "r": 1., "eta": .3, "out": True}; DYE = [(0., .2), (.01, .2), (.1, .2), (.01, .4), (.1, .4)]
 COL = ["soap", "cells"] + [f"{a}{f}" for f in "AB" for a in ("use", "flow", "spread", "back")] + ["waste", "A", "B", "through", "speed"]
@@ -28,11 +29,12 @@ def one(a):
         for q in ("c", "ax", "j"): x.pop(q, None)
         x["log"] = [[float(f"{q:.5g}") for q in l] for l in x.get("log", [])]
     B = [[float(f"{x:.5g}") for x in row(o, o[0] > 100)] for o in O[25:]]; V = np.array([np.sqrt((o[6].astype(float) ** 2).sum(0).mean()) for o in O[25:]])
-    r = dict(case=k, params={**P, "eta": str(P["eta"])}, ok=bool(np.isfinite(O[-1][1]).all()), speed=float(V.mean()), Xmean=[float(f"{o[1].mean():.4g}") for o in O[25:]], box=B, rings=R, substeps=D.sub if D else None, least_rho=D.low if D else None, seconds=round(time.time() - t0)); (H / d / f"{k}.json").write_text(json.dumps(r)); return r
+    more = dict(tracks=beat.track(O)) if P.get("beat") else {}
+    r = dict(case=k, params={**P, "eta": str(P["eta"])}, ok=bool(np.isfinite(O[-1][1]).all()), speed=float(V.mean()), Xmean=[float(f"{o[1].mean():.4g}") for o in O[25:]], box=B, rings=R, **more, substeps=D.sub if D else None, least_rho=D.low if D else None, seconds=round(time.time() - t0)); (H / d / f"{k}.json").write_text(json.dumps(r)); return r
 def say(r):
     b = np.array(r["box"]); u = b[:, 2].sum(); return f'{r["case"]} {r["seconds"]}s', "ok" if r["ok"] else "BROKEN", "speed %.4f" % r["speed"], "X swing %.2f" % np.std(r["Xmean"]), "all soap, A: use/soap %.4f flow %.4f spread %.3f back %.3f" % (u / b[:, 0].sum(), *(b[:, j].sum() / u for j in (3, 4, 5))), [(x["fate"], x["t"], "flowA %.4f" % (np.array(x["log"])[:, 3].sum() / np.array(x["log"])[:, 2].sum()) if x["log"] else "", x["dye"][-1] if x.get("dye") else "") for x in r["rings"]]
 def go(C, d, jobs):
     (H / d).mkdir(exist_ok=True)
     with ProcessPoolExecutor(jobs) as ex:
         for r in ex.map(one, [(k, c, d) for k, c in C.items() if not (H / d / f"{k}.json").exists()]): print(*say(r), flush=True)
-if __name__ == "__main__": go(json.loads((H / "PLAN_push.json").read_text())["cases"] if sys.argv[1] == "push" else json.loads((H / "PLAN_pilot.json").read_text())[sys.argv[1]], "pilots", int(sys.argv[2]))
+if __name__ == "__main__": go(json.loads((H / "PLAN_beat.json").read_text())[sys.argv[1]] if sys.argv[1] in ("ladder", "confirm") else json.loads((H / "PLAN_push.json").read_text())["cases"] if sys.argv[1] == "push" else json.loads((H / "PLAN_pilot.json").read_text())[sys.argv[1]], "pilots", int(sys.argv[2]))
