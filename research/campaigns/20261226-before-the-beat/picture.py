@@ -8,7 +8,7 @@ plt.rcParams.update({"font.family": ["WenQuanYi Zen Hei"], "font.size": 12, "axe
 O, B, G, V = "#eb6834", "#2a78d6", "#52514e", "#b5b3ab"; S = range(226101, 226107); R = json.loads((H / "result.json").read_text())["cases"]; d = np.load(H / "analysis" / "ring_shape.npz")
 f, ax = plt.subplots(2, 2, figsize=(15, 11), facecolor="#fcfcfb"); f.subplots_adjust(left=.06, right=.975, top=.84, bottom=.07, hspace=.36, wspace=.15)
 for a in ax.flat: a.set_facecolor("#fcfcfb")
-a = ax[0, 0]; x, y = d["both"], d["steady"]; a.plot(x[:, 0], x[:, 4], color=O, lw=2.2); a.plot(y[:, 0], y[:, 4], color=B, lw=2.2); X = x[:, 3]
+a = ax[0, 0]; x, y = d["both"], d["steady"]; a.plot(x[:, 0], x[:, 4], color=O, lw=2.2); a.plot(y[:, 0], y[:, 4], color=B, lw=2.2); X = np.nan_to_num(x[:, 3])
 for i in find_peaks(np.r_[0, X, 0], prominence=.3 * X.mean())[0] - 1: a.axvline(x[i, 0], color=V, lw=1.4, ls=":")
 a.set_ylim(-.05, 2.6); a.set_xlabel("時刻"); a.set_title("① 穴の半径（昔の箱225801の輪1つ）", loc="left", fontsize=14); a.text(205, 2.42, "オレンジ：拍がそのまま押す　青：押す力をならす　点線：オレンジの拍", fontsize=11)
 for a, g, c, h in ((ax[0, 1], "full", O, "② 拍がそのまま押す：穴がふさがっていた時間"), (ax[1, 1], "steady", B, "④ 押す力をならす：穴がふさがっていた時間")):
