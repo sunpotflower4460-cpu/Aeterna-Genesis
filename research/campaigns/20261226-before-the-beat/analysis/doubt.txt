@@ -1,0 +1,25 @@
+1. other limits for 'lost' (hole shut >= stay): median loss time of a box minus full | rings lost / rings
+  stay 40 {'steady': [140.0, 144.0, -104.0, 476.0, 72.0, 0.0], 'weak': [-28.0, 144.0, 0.0, -388.0, -616.0, 0.0]} {'full': (13, 28), 'steady': (12, 30), 'weak': (14, 26)}
+  stay 100 {'steady': [140.0, 144.0, -104.0, 504.0, 72.0, 0.0], 'weak': [-28.0, 144.0, 0.0, -388.0, -616.0, 0.0]} {'full': (13, 28), 'steady': (10, 30), 'weak': (13, 26)}
+  stay 140 {'steady': [140.0, 144.0, -104.0, 504.0, 72.0, 0.0], 'weak': [-28.0, 144.0, 0.0, -388.0, -616.0, 0.0]} {'full': (13, 28), 'steady': (10, 30), 'weak': (13, 26)}
+  stay 200 {'steady': [324.0, 0.0, -104.0, 504.0, 0.0, 0.0], 'weak': [-28.0, 0.0, 0.0, -388.0, -688.0, 0.0]} {'full': (9, 28), 'steady': (9, 30), 'weak': (12, 26)}
+  stay 300 {'steady': [324.0, 0.0, 0.0, 504.0, 0.0, 0.0], 'weak': [-28.0, 0.0, 0.0, -388.0, -688.0, 0.0]} {'full': (8, 28), 'steady': (1, 30), 'weak': (11, 26)}
+2. how the rings end (joined / shut for good / shut at the end / kept)
+   full {'shut for good': 8, 'kept': 15, 'joined': 1, 'shut at the end, less than a beat': 4}
+   steady {'shut for good': 9, 'kept': 18, 'shut at the end, less than a beat': 3}
+   weak {'shut for good': 12, 'kept': 12, 'shut at the end, less than a beat': 2}
+3. shuts by length; start from the nearest peak; cells at the start of the shut
+   full | open again: 50 length 4..24 median 12 from peak -20..0 median -8 cells 780..894 median 810 | for good: 8 from peak -24..32 median -20 cells 730..800 median 787
+   steady | open again: 4 length 20..40 median 34 from peak -24..-4 median -16 cells 760..793 median 772 | for good: 9 from peak -60..52 median -8 cells 741..763 median 752
+   weak | open again: 16 length 4..32 median 22 from peak -20..-4 median -14 cells 741..781 median 756 | for good: 12 from peak -72..32 median -30 cells 726..751 median 744
+4. mean cells of the rings of t=200 followed, every 200 from 200 (rings still followed)
+   full [1060, 1077, 1029, 958, 855, 750]
+   steady [1052, 1073, 996, 904, 832, 763]
+   weak [1042, 1040, 913, 754, 669, 560]
+5. time step halved, box 226101, to 800
+   full dt .05 [[], [(736, 4)], [], []] | dt .025 [[], [(736, 4)], [], []]
+   steady dt .05 [[], [], [], [], []] | dt .025 [[], [], [], [], []]
+6. biggest piece without a hole at t=200, and rings lost
+   full [(398, 3, 4), (433, 1, 5), (1752, 1, 5), (446, 3, 5), (1984, 0, 4), (630, 1, 5)]
+   steady [(345, 2, 5), (530, 0, 4), (1664, 3, 6), (287, 1, 4), (1871, 1, 5), (330, 2, 6)]
+   weak [(2879, 5, 5), (270, 2, 7), (308, 0, 6), (2908, 3, 3), (3517, 2, 2), (1759, 0, 3)]
