@@ -5,7 +5,7 @@ from pathlib import Path
 H = Path(__file__).resolve().parent; d = sys.argv[1] if len(sys.argv) > 1 else "evidence"
 D = {f.stem: json.loads(f.read_text()) for f in sorted((H / d).glob("*.json"))}; D = {k: r for k, r in D.items() if "meetings" in r}; L = {}
 for g in ("calm", "fed"):
-    B = {k: r for k, r in D.items() if k.startswith(g)}
+    B = {k: r for k, r in D.items() if k.startswith(g) or (g == "fed" and k.startswith("wind"))}
     M = {k: [e for e in r["meetings"] if e["later"] is not None] for k, r in B.items()}; z = {k: (sum(e["later"] == [] for e in v), len(v)) for k, v in M.items()}; a, n = map(sum, zip(*z.values())); few = sum(q[0] <= .1 * q[1] for q in z.values())
     L[f"V1 {g}"] = [bool(n >= 30 and a <= .1 * n and few >= len(z) - 2), f"{a}/{n} left nothing", z]
     R = [x for r in B.values() for x in r["rings"] if x["t1"] - x["t0"] >= 20]; up = sum(x["L"][-1] > x["L"][0] for x in R); s = (len(R) - up if g == "calm" else up); L[f"V3 {g}"] = [bool(len(R) >= 15 and s >= (.8 if g == "calm" else .6) * len(R)), f"{up}/{len(R)} longer at the end than at the start"]
