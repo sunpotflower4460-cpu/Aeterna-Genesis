@@ -68,7 +68,7 @@ def read(fr, shape):
                 if len(par[m + 1][ch[0]]) > 1: end = "met"; break
                 m, k = m + 1, ch[0]; Ls.append(F[m][k]["L"]); born[(m, k)] = 1
                 if F[m][k]["kind"] != "ring": end = "became a line"; break
-            R.append(dict(t0=t[n], t1=t[m], how=how, end=end, L0=round(Ls[0], 1), Lmax=round(max(Ls), 1), L=[round(x, 1) for x in Ls[::10]]))
+            R.append(dict(t0=t[n], t1=t[m], how=how, end=end, L0=round(Ls[0], 1), Lmax=round(max(Ls), 1), L=[round(x, 1) for x in Ls[::5]]))
     app = [(t[n], round(c["L"], 1)) for n in range(1, len(F)) for i, c in enumerate(F[n]) if not par[n].get(i)]
     lost_line = sum(c["kind"] == "through" and not chi[n].get(i) for n in range(len(K)) for i, c in enumerate(F[n])); return dict(meetings=E, lines_gone_alone=lost_line, rings=R, from_nothing=app, any_size_from_nothing=int(sum(alone)), length=[round(sum(c["L"] for c in f)) for f in F], n_rings=[sum(c["ring"] for c in f) for f in F], n_lines=[sum(c["kind"] == "through" for c in f) for f in F], t0=t[0])
 def one(a):
