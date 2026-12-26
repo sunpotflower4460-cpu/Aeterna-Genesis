@@ -6,7 +6,7 @@ import go
 w = sys.argv[1]; rec = json.loads((H.parent / "20261225-living-ring/evidence/edgebeat-225801.json").read_text() if w == "both" else (H / "pilots/make.json").read_text()); P = rec["params"]
 O = grow({**P, "eta": np.inf}, 225801, 580, n=48, h=.6, ti=P["ti"], budget=True); O = [o[:2] for o in O];
 R = [x for x in rec["tracks"] if x["kind"] == "ring"]; print(w, "cells of box, largest difference from the record (must be 0)", max(abs(int((o[0] > 100).sum()) - c) for o, c in zip(O, rec["box"]["cells"])))
-c0 = np.array(R[0]["at"]) / .6 if max(R[0]["at"]) > 0 else None; F = []
+c0 = np.array(R[0]["at"]); F = []
 c = np.round(c0).astype(int)
 for i in range(50, len(O)):
     u = O[i][0].astype(float) / 100 - 1; X = O[i][1]; m = (u > 0); sh = tuple(24 - c); u, X = (np.roll(q, sh, (0, 1, 2)) for q in (u, X)); m = u > 0; L, n = nd.label(m); z = nd.distance_transform_edt(L == 0, return_indices=True)[1]; k = L[tuple(z[:, 24, 24, 24])]; b = L == k
