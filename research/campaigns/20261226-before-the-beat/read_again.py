@@ -5,7 +5,7 @@ from holes import life
 from phase import H
 sys.path.append(str(H.parent / "20261225-flow-food")); from uniform import beats
 def look(k, d, old):
-    r = json.loads((H / d / f"{k}.json").read_text()); T = r["params"]["T"]; E = [life(x, T) for x in r["follow"]]; o = json.loads((H.parent / old / "evidence" / f"{k}.json").read_text()); W = [beats(x["X"]) if len(x["X"]) > 20 else dict(n=0, at=[]) for x in r["follow"]]
+    r = json.loads((H / d / f"{k}.json").read_text()); T = r["params"]["T"]; E = [life(x, T) for x in r["follow"]]; o = json.loads((H.parent / old / ("evidence2" if k.startswith("edge") else "evidence") / f"{k}.json").read_text()); W = [beats(x["X"]) if len(x["X"]) > 20 else dict(n=0, at=[]) for x in r["follow"]]
     ro = [x for x in o["tracks"] if x["kind"] == "ring"]
     return dict(ok=bool(r["ok"]), same_as_record=r["box"]["cells"] == o["box"]["cells"][-len(r["box"]["cells"]):], rings=len(E), kept=sum(t >= T for t, _, _ in E), ends=[(e, t) for t, e, _ in E], lost_at=float(np.median([t for t, _, _ in E])) if E else None, old_lost_at=float(np.median([T if x["end"] == "kept" else x["t"] for x in ro])) if ro else None, old_kept=sum(x["end"] == "kept" for x in ro), beating=sum(t >= T and w["n"] >= 3 and any(a + 200 > .6 * T for a in w["at"]) for (t, _, _), w in zip(E, W)), spacing=float(np.median(np.concatenate([np.diff(w["at"]) for w in W if w["n"] > 1] or [[np.nan]]))), shuts=[S for _, _, S in E])
 def diff(o, a, b, key="lost_at"): S = sorted(k.rsplit("-", 1)[1] for k in o if k.startswith(a + "-")); return [o[f"{a}-{s}"][key] - o[f"{b}-{s}"][key] for s in S if o[f"{a}-{s}"][key] is not None and o[f"{b}-{s}"][key] is not None]
