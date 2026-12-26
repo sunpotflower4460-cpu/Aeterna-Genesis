@@ -3,6 +3,7 @@
 A meeting = a step (1 time unit) in which >= 2 curves of the frame before are linked to common curves (or, both together, to none).
   before: how much of the SHORTER curve lies side by side with another curve of the meeting (within NEAR, 4 steps before) and runs against it (mean of -t1.t2)
   after : what the products have become LATER = 10 time units on: nothing / rings only / a line round the box (through) is among them
+Curves shorter than 18 (radius about 3 cells, lineage.LMIN) are left out: too small to tell from the lattice.
 A ring's life: from the first frame it is a ring to its end: shrank away alone / met another curve / pinched itself in two / still there."""
 import json, os, subprocess, sys, tempfile, time
 from collections import Counter
@@ -22,7 +23,7 @@ def beside(a, b, box):
     def unit(p): t = tangent(p); t = (t + box / 2) % box - box / 2; return t / np.maximum(np.linalg.norm(t, axis=1), 1e-9)[:, None]
     return float(ok.mean()), float(-(unit(a["p"])[ok] * unit(b["p"])[j[ok]]).sum(1).mean())
 def read(fr, shape):
-    box = np.array(shape, float); F = [lineage.frame(l) for _, _, l in fr]; t = [f[0] for f in fr]; K = [lineage.link(F[n - 1], F[n], shape) for n in range(1, len(F))]
+    box = np.array(shape, float); A = [lineage.frame(l) for _, _, l in fr]; F = [[c for c in f if c["L"] >= lineage.LMIN] for f in A]; new = lambda a, b: len({j for j in range(len(b))} - {j for _, j in lineage.link(a, b, shape)}); alone = [new(A[n - 1], A[n]) for n in range(1, len(A))]; t = [f[0] for f in fr]; K = [lineage.link(F[n - 1], F[n], shape) for n in range(1, len(F))]
     par = [{}] + [{} for _ in K]; chi = [{} for _ in K] + [{}]
     for n, lk in enumerate(K):
         for i, j in lk: par[n + 1].setdefault(j, []).append(i); chi[n].setdefault(i, []).append(j)
@@ -70,18 +71,19 @@ def read(fr, shape):
                 if F[m][k]["kind"] != "ring": end = "became a line"; break
             R.append(dict(t0=t[n], t1=t[m], how=how, end=end, L0=round(Ls[0], 1), Lmax=round(max(Ls), 1), L=[round(x, 1) for x in Ls[::5]]))
     app = [(t[n], round(c["L"], 1)) for n in range(1, len(F)) for i, c in enumerate(F[n]) if not par[n].get(i)]
-    return dict(meetings=E, rings=R, from_nothing=app, length=[round(sum(c["L"] for c in f)) for f in F], n_rings=[sum(c["ring"] for c in f) for f in F], n_lines=[sum(c["kind"] == "through" for c in f) for f in F], t0=t[0])
+    return dict(meetings=E, rings=R, from_nothing=app, any_size_from_nothing=int(sum(alone)), length=[round(sum(c["L"] for c in f)) for f in F], n_rings=[sum(c["ring"] for c in f) for f in F], n_lines=[sum(c["kind"] == "through" for c in f) for f in F], t0=t[0])
 def one(a):
     k, c, d, exe = a; s = time.time(); sh = (c["n"],) * 3
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMP_BIG")) as w:
         common.white(sh, .01, c["seed"]).astype(complex).tofile(w + "/i"); r = subprocess.run([exe, w + "/i", w + "/o", *map(str, (*sh, c.get("dt", .1), c["gamma"], c["W"], 1e9, 20, c["T"], EV, 1, 0, 1))], capture_output=True, text=True, env={**os.environ, "OMP_NUM_THREADS": "1"}); o = dict(case=k, params=c, ok=r.returncode == 0)
         if o["ok"]: fr = common.read_lines(w + "/o.lines"); Ls = [sum(common.smooth_length(p, cl) for p, cl, _ in f[2]) if len(f[2]) < 4000 else 1e9 for f in fr]; k0 = next((i for i in range(20, len(fr)) if max(Ls[i:]) <= c["n"] ** 3 / SPARSE ** 2), None); o["length_all"] = [round(x) for x in Ls[::10]]; o["sparse_from"] = None if k0 is None else fr[k0][0]
+        if os.environ.get("KEEP"): import shutil; shutil.copy(w + "/o.lines", Path(os.environ["KEEP"]) / f"{k}.lines")
         if o["ok"] and k0 is not None: o.update(ambiguous=max(f[1] for f in fr[k0:]), **read(fr[k0:], sh))
     o["seconds"] = round(time.time() - s); (H / d / f"{k}.json").write_text(json.dumps(o, default=lambda v: v.item())); return o
 def say(o):
     if "meetings" not in o: print(o["case"], "never sparse", o.get("length_all"), flush=True); return
     print(o["case"], o["seconds"], "s | sparse from", o["sparse_from"], "| length", o["length"][::100], "lines", o["n_lines"][::100], "rings", o["n_rings"][::100]); kind = lambda z: "?" if z is None else "nothing" if not z else "line" if any(q != "ring" for q, _ in z) else "ring"
-    c = Counter((" + ".join(sorted("ring" if q == "ring" else "line" for q in e["kinds"][:2])) + (" + more" if len(e["kinds"]) > 2 else ""), kind(e["later"])) for e in o["meetings"]); print("   meetings", dict(c)); print("   rings: born", dict(Counter(x["how"] for x in o["rings"])), "| end", dict(Counter(x["end"] for x in o["rings"])), "| from nothing", len(o["from_nothing"]), flush=True)
+    c = Counter((" + ".join(sorted("ring" if q == "ring" else "line" for q in e["kinds"][:2])) + (" + more" if len(e["kinds"]) > 2 else ""), kind(e["later"])) for e in o["meetings"]); print("   meetings", dict(c)); print("   rings: born", dict(Counter(x["how"] for x in o["rings"])), "| end", dict(Counter(x["end"] for x in o["rings"])), "| from nothing", len(o["from_nothing"]), "any size", o["any_size_from_nothing"], flush=True)
 if __name__ == "__main__":
     P = json.loads((H / sys.argv[2]).read_text()); (H / P["dir"]).mkdir(exist_ok=True); exe = str(Path(tempfile.mkdtemp()) / "solver"); subprocess.run(["gcc", "-O3", "-march=native", "-ffast-math", "-fno-finite-math-only", "-fopenmp", str(V / "solver.c"), "-o", exe, "-lm"], check=True)
     with ProcessPoolExecutor(int(sys.argv[4])) as ex:
