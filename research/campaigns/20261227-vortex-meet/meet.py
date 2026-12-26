@@ -52,13 +52,12 @@ def read(fr, shape):
                 s = beside(F[m][ia], F[m][ib], box); best = max(best or (0, 0, 0), (s[0], s[1], n - m))
             Z = on(n + 1, C, LATER) if n + 1 + LATER < len(F) else None
             E.append(dict(t=t[n], L=[round(F[n][k]["L"], 1) for k in P], kinds=[F[n][k]["kind"] for k in P], beside=best, after=[(F[n + 1][j]["kind"], round(F[n + 1][j]["L"], 1)) for j in C], later=None if Z is None else [(F[n + 1 + LATER][j]["kind"], round(F[n + 1 + LATER][j]["L"], 1)) for j in Z]))
-    R = []
+    R = []; born = {}
     for n in range(len(F)):
         for i, c in enumerate(F[n]):
             if not c["ring"]: continue
             p = par[n].get(i, [])
             if n and len(p) == 1 and len(chi[n - 1][p[0]]) == 1 and F[n - 1][p[0]]["kind"] == "ring" and born.get((n - 1, p[0])): born[(n, i)] = 1; continue
-            if n == 0: born = {}
             how = "start" if n == 0 else "none before" if not p else "cut from a line" if any(F[n - 1][k]["kind"] != "ring" for k in p) else "cut from a ring" if len(p) == 1 and len(chi[n - 1][p[0]]) > 1 else "rings met" if len(p) > 1 else "grew over the limit"
             born[(n, i)] = 1; m, k, Ls = n, i, [c["L"]]
             while True:
@@ -69,14 +68,14 @@ def read(fr, shape):
                 if len(par[m + 1][ch[0]]) > 1: end = "met"; break
                 m, k = m + 1, ch[0]; Ls.append(F[m][k]["L"]); born[(m, k)] = 1
                 if F[m][k]["kind"] != "ring": end = "became a line"; break
-            R.append(dict(t0=t[n], t1=t[m], how=how, end=end, L0=round(Ls[0], 1), Lmax=round(max(Ls), 1), L=[round(x, 1) for x in Ls[::5]]))
+            R.append(dict(t0=t[n], t1=t[m], how=how, end=end, L0=round(Ls[0], 1), Lmax=round(max(Ls), 1), L=[round(x, 1) for x in Ls[::10]]))
     app = [(t[n], round(c["L"], 1)) for n in range(1, len(F)) for i, c in enumerate(F[n]) if not par[n].get(i)]
-    return dict(meetings=E, rings=R, from_nothing=app, any_size_from_nothing=int(sum(alone)), length=[round(sum(c["L"] for c in f)) for f in F], n_rings=[sum(c["ring"] for c in f) for f in F], n_lines=[sum(c["kind"] == "through" for c in f) for f in F], t0=t[0])
+    lost_line = sum(c["kind"] == "through" and not chi[n].get(i) for n in range(len(K)) for i, c in enumerate(F[n])); return dict(meetings=E, lines_gone_alone=lost_line, rings=R, from_nothing=app, any_size_from_nothing=int(sum(alone)), length=[round(sum(c["L"] for c in f)) for f in F], n_rings=[sum(c["ring"] for c in f) for f in F], n_lines=[sum(c["kind"] == "through" for c in f) for f in F], t0=t[0])
 def one(a):
     k, c, d, exe = a; s = time.time(); sh = (c["n"],) * 3
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMP_BIG")) as w:
         common.white(sh, .01, c["seed"]).astype(complex).tofile(w + "/i"); r = subprocess.run([exe, w + "/i", w + "/o", *map(str, (*sh, c.get("dt", .1), c["gamma"], c["W"], 1e9, 20, c["T"], EV, 1, 0, 1))], capture_output=True, text=True, env={**os.environ, "OMP_NUM_THREADS": "1"}); o = dict(case=k, params=c, ok=r.returncode == 0)
-        if o["ok"]: fr = common.read_lines(w + "/o.lines"); Ls = [sum(common.smooth_length(p, cl) for p, cl, _ in f[2]) if len(f[2]) < 4000 else 1e9 for f in fr]; k0 = next((i for i in range(20, len(fr)) if max(Ls[i:]) <= c["n"] ** 3 / SPARSE ** 2), None); o["length_all"] = [round(x) for x in Ls[::10]]; o["sparse_from"] = None if k0 is None else fr[k0][0]
+        if o["ok"]: E_ = np.genfromtxt(w + "/o.csv", delimiter=",", names=True); o["energy"] = [float(f"{x:.5g}") for x in E_["E"][::10]]; fr = common.read_lines(w + "/o.lines"); Ls = [sum(common.smooth_length(p, cl) for p, cl, _ in f[2]) if len(f[2]) < 4000 else 1e9 for f in fr]; k0 = next((i for i in range(20, len(fr)) if max(Ls[i:]) <= c["n"] ** 3 / SPARSE ** 2), None); o["length_all"] = [round(x) for x in Ls[::10]]; o["sparse_from"] = None if k0 is None else fr[k0][0]
         if os.environ.get("KEEP"): import shutil; shutil.copy(w + "/o.lines", Path(os.environ["KEEP"]) / f"{k}.lines")
         if o["ok"] and k0 is not None: o.update(ambiguous=max(f[1] for f in fr[k0:]), **read(fr[k0:], sh))
     o["seconds"] = round(time.time() - s); (H / d / f"{k}.json").write_text(json.dumps(o, default=lambda v: v.item())); return o
