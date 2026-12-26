@@ -3,9 +3,9 @@ import sys, json, numpy as np
 from scipy import ndimage as nd
 from split import H, grow, run
 import go
-w = sys.argv[1]; P = {**go.LAW, "cb": .06, "a0": 1., "kd": .003, "r": .2, "B": 2.1, "g": 0., "kp": .008, **({"puavg": 1, "tm": 200.} if w == "steady" else {})}
-O = grow({**P, "eta": np.inf}, 225801, 580, n=48, h=.6, ti=P["ti"], budget=True); O = [o[:2] for o in O]; rec = json.loads((H.parent / "20261225-living-ring/evidence/edgebeat-225801.json").read_text() if w == "both" else (H / "pilots/make.json").read_text())
-R = [x for x in rec["tracks"] if x["kind"] == "ring"]; print(w, "cells of box, largest difference from the record", max(abs(int((o[0] > 100).sum()) - c) for o, c in zip(O, rec["box"]["cells"])))
+w = sys.argv[1]; rec = json.loads((H.parent / "20261225-living-ring/evidence/edgebeat-225801.json").read_text() if w == "both" else (H / "pilots/make.json").read_text()); P = rec["params"]
+O = grow({**P, "eta": np.inf}, 225801, 580, n=48, h=.6, ti=P["ti"], budget=True); O = [o[:2] for o in O];
+R = [x for x in rec["tracks"] if x["kind"] == "ring"]; print(w, "cells of box, largest difference from the record (must be 0)", max(abs(int((o[0] > 100).sum()) - c) for o, c in zip(O, rec["box"]["cells"])))
 c0 = np.array(R[0]["at"]) / .6 if max(R[0]["at"]) > 0 else None; F = []
 c = np.round(c0).astype(int)
 for i in range(50, len(O)):
