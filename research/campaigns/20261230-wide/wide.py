@@ -33,7 +33,7 @@ def case(k, c, d, so, threads=4):
             if i % e: A = lin(A, E); continue
             B = lin(A, half); t = i * dt; A = lin(B, half)
             if t >= c["from"] - 1e-6:
-                Z = np.ascontiguousarray(B, "c16"); p_ = f"{w}/l".encode(); lib.trace(Z.ctypes.data, n, p_, t); F = [x for x in lineage.frame(common.read_lines(p_.decode())[0][2]) if x["L"] >= lineage.LMIN]
+                Z = np.ascontiguousarray(B, "c16"); p_ = f"{w}/l".encode(); r_ = lib.trace(Z.ctypes.data, n, p_, t); assert r_ == 0, r_; F = [x for x in lineage.frame(common.read_lines(p_.decode())[0][2]) if x["L"] >= lineage.LMIN]
                 tot.append((round(t, 2), round(sum(x["L"] for x in F)) if np.isfinite(B).all() else None, sum(x["ring"] for x in F), sum(x["kind"] == "through" for x in F))); par, chi = {}, {}
                 if prev is not None:
                     for a, b in lineage.link(prev, F, (n,) * 3): par.setdefault(b, []).append(a); chi.setdefault(a, []).append(b)
