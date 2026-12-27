@@ -23,3 +23,14 @@ for d, g in W:
     if L: print("  ", g, np.median(L), np.percentile(L, 95), max(L), "| rings", round(float(np.mean(n)), 1), "| length of all lines, end over middle", np.round([min(m), np.median(m), max(m)], 2))
 print("4. taiji of one ring all of the same hand along it?", {g: round(float(np.mean([abs(h) / max(1, round(a * 24)) for o in G(d, g) for r in o["rings"] for h, a, l in zip(r["hand"], r["ok"], r["L"]) if a > 0 and l >= 60])), 2) for d, g in W if G(d, g)})
 print("5. the long life in the check run:", [(k, r["t0"], len(r["L"]), r["L"][0], r["L"][-1], float(np.median(r["round"])), hold(r)) for k, o in D["check"].items() for r in o["rings"] if len(r["L"]) >= 100])
+print("6. closed lines of any shape that keep their length within a factor 1.25 for >= 100: (box, from, how long, length, taiji share, roundness, end)")
+for d in ("evidence", "check", "edge"):
+    for k, o in D[d].items():
+        for r in o["rings"]:
+            L, b = r["L"], (0, 0)
+            for i in range(len(L)):
+                if len(L) - i <= b[0]: break
+                j = i; lo = hi = L[i]
+                while j < len(L) and max(hi, L[j]) <= 1.25 * min(lo, L[j]): lo, hi = min(lo, L[j]), max(hi, L[j]); j += 1
+                b = max(b, (j - i, i))
+            if b[0] >= 100: s = slice(b[1], b[1] + b[0]); print("  ", d, k, r["t0"] + b[1], b[0], round(float(np.median(L[s]))), round(float(np.mean(r["ok"][s])), 2), round(float(np.median(r["round"][s])), 2), r["end"], L[s][::25])

@@ -53,10 +53,10 @@ def one(a):
                 if x["ring"] and j not in had: new.append(dict(i=j, t0=t, how="first look" if prev is None else "from nothing" if j not in par else "from " + ("rings" if all(prev[i]["ring"] for i in par[j]) else "lines"), L=[], ok=[], ch=[], hand=[], round=[], at=[]))
             f = A.real
             for L in new:
-                p = F[L["i"]]["p"]; ok, T, D = cuts(f, p); co = cuts(f, p, g.uniform(0, n, 3))[0]; L["L"].append(round(F[L["i"]]["L"], 1)); L["ok"].append(round(float(ok.mean()), 2)); L["ch"].append(round(float(co.mean()), 2)); L["hand"].append(int(np.sign(T[ok]).sum())); L["round"].append(round(round_(p), 2)); L["at"].append([round(float(v) % n, 1) for v in p.mean(0)])
+                p = F[L["i"]]["p"]; ok, T, D = cuts(f, p); co = cuts(f, p, g.uniform(0, n, 3))[0]; L["L"].append(round(F[L["i"]]["L"], 1)); L["ok"].append(round(float(ok.mean()), 2)); L["ch"].append(round(float(co.mean()), 2)); L["hand"].append(int(np.sign(T[ok]).sum())); L["round"].append(round(round_(p), 2)); L["at"].append([round(float(v) % n, 1) for v in p.mean(0)]); L.setdefault("ext", []).append(round(float(np.ptp(p, 0).max()) / n, 2)); L["last"] = p[::2]
             live, prev = new, F
     for L in live: L["end"] = "still there"
-    R = done + live; [L.pop("i") for L in R]; o = dict(case=k, params=c, total=tot, rings=R, seconds=round(time.time() - t0)); (H / d / f"{k}.json").write_text(json.dumps(o, default=lambda v: v.item())); return o
+    R = done + live; [L.pop("i") for L in R]; [L.update(last=np.round(L["last"], 1).tolist()) if L["end"] == "still there" else L.pop("last") for L in R]; o = dict(case=k, params=c, total=tot, rings=R, seconds=round(time.time() - t0)); (H / d / f"{k}.json").write_text(json.dumps(o, default=lambda v: v.item())); return o
 def say(o):
     from collections import Counter
     R = o["rings"]; T = o["total"]; ev = o["params"]["every"]; print(o["case"], o["seconds"], "s | length, rings, lines:", [x[1:] for x in T[::max(1, len(T) // 7)]], "\n   rings", len(R), dict(Counter(L["end"] for L in R)), "| longest lives (time, length first-most-last, taiji share, roundness):", [(round(len(L["L"]) * ev), L["L"][0], max(L["L"]), L["L"][-1], round(float(np.mean(L["ok"])), 2), "round %.2f" % np.mean(L["round"]), L["end"]) for L in sorted(R, key=lambda L: -len(L["L"]))[:4]], flush=True)
