@@ -34,3 +34,6 @@ for d in ("evidence", "check", "edge"):
                 while j < len(L) and max(hi, L[j]) <= 1.25 * min(lo, L[j]): lo, hi = min(lo, L[j]), max(hi, L[j]); j += 1
                 b = max(b, (j - i, i))
             if b[0] >= 100: s = slice(b[1], b[1] + b[0]); print("  ", d, k, r["t0"] + b[1], b[0], round(float(np.median(L[s]))), round(float(np.mean(r["ok"][s])), 2), round(float(np.median(r["round"][s])), 2), r["end"], L[s][::25])
+S = json.loads((H / "stay.json").read_text()); a = D["edge"]["edge10-227403"]["total"]; b = json.loads((H / "stay" / "go-227403.json").read_text())
+print("7. the longer run repeats the first:", a == b["total"][:len(a)], "| the box after the line came apart: length of all lines, rings, lines round the box, every 100:", [t[1:] for t in b["total"][::100]])
+print("8. how long would a plain ROUND ring of that length keep its length within 1.25 (R^2/2 falls by 1.17 per unit, doubt 2, edge10)? (box, held, round ring of that length)"); print("  ", [(k, v["time"], round((1.25 * (v["length"] / 1.118) * .75 / 2 / np.pi) ** 2 / 2 * (1 - .64) / 1.17)) for k, v in S.items() if v])
