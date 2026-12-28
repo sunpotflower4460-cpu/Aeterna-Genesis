@@ -21,7 +21,7 @@ def read(B, P, dt, h, x, t):   # x points, t tangents
     s = (d[:, :, 1:-1] + d[:, :, 2:]) / 2; s = (s + np.roll(s, 1, 1) + np.roll(s, -1, 1)) / 3; hit = s[:, :, :18] <= 0   # s[j]: between R[j+1] and R[j+3], centre R[j+2] = 6 + 2 j cells
     k = np.where(hit.any(2), hit.argmax(2), 17); a = k.argmin(1); n = np.arange(len(x)); k = k[n, a]; far = np.where(hit[n, a].any(1), R[k + 2], 40); beyond = np.stack([w[n, a, k + 2 + j] for j in (2, 3, 4, 5)]); return out, over, np.median(w[:, :, 2:5], (1, 2)), far, np.median(beyond, 0)
 def case(k, c, d, so, threads):
-    out = H / d / f"{k}.npz"; ck = KEEP / f"stop-{d}-{k}.pkl"
+    out = H / d / f"{k}.npz"; ck = KEEP / f"stop-{Path(d).name}-{k}.pkl"
     if out.exists(): return
     os.environ["OMP_NUM_THREADS"] = str(threads); lib = ctypes.CDLL(so); lib.trace.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_double]; n, h, dt = c["n"], c["h"], c["dt"]; e = round(c["every"] / dt); f4 = np.float32
     q = 2 * np.pi * np.fft.fftfreq(n, h); k2 = q[:, None, None] ** 2 + q[None, :, None] ** 2 + q[None, None] ** 2; half = np.exp(dt / 2 * (1 - (1 + 1j * c["b"]) * k2)).astype("c8"); E = np.exp(dt * (1 - (1 + 1j * c["b"]) * k2)).astype("c8"); S = [slice(i, i + 8) for i in range(0, n, 8)]; t0 = time.time()
