@@ -27,6 +27,8 @@ def one(f, tmax=1e9, frm=100):
         S = np.array(c["S"]); S = S[S[:, 0] >= frm]
         if len(S) < 2: continue
         R.append(dict(box=Path(f).stem, b=p["b"], c=p["c"], n=p["n"], t0=S[0, 0], life=S[-1, 0] - S[0, 0], L0=S[0, 2], L1=S[-1, 2], Lmax=S[:, 2].max(), sends=S[:, 3].mean(), silent=S[:, 4].mean(), round=np.nanmedian(S[:, 6]) if np.isfinite(S[:, 6]).any() else np.nan, end=c["end"], late=S[-1, 3], hold=S[-1, 2] / S[max(len(S) - 61, 0), 2], fell=bool((np.convolve(S[:, 4] >= .5, np.ones(4), "valid") == 4).any()) if len(S) >= 4 else False))
+    if V[:, 1].max() < min(p["T"], tmax):   # the box lost its last line before the end: nothing is "still there"
+        for r in R: r["end"] = "gone" if r["end"] == "still there" else r["end"]
     u = V[V[:, 1] >= frm]; return R, dict(box=Path(f).stem, b=p["b"], c=p["c"], free=free, nfree=len(q), T=V[:, 1].max(), points=len(u) / max(len(np.unique(u[:, 1])), 1), lastpoints=int((V[:, 1] == V[:, 1].max()).sum()), sends=(u[:, 7] >= .64 * free).mean(), silent=(u[:, 7] <= .26 * free).mean(), seconds=int(z["seconds"]))
 def load(d, tmax=1e9):
     F = sorted(Path(d).glob("*.npz"))
