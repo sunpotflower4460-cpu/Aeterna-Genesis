@@ -13,4 +13,4 @@ if __name__ == "__main__":
         for S in R: big = S[-1, 0] >= 1795 and S[-1, 0] - S[0, 0] >= 600; a.plot(S[:, 0], S[:, 1], color=O if big else B, lw=2.4 if big else 1, alpha=1 if big else .45)
         a.axhline(402, color=G, lw=1, ls="--"); a.set_title(f"{nm}: {n} boxes, {len(R)} rings"); a.set_yscale("log"); a.set_yticks([30, 60, 120, 250, 500, 1000, 2000], ["30", "60", "120", "250", "500", "1000", "2000"]); a.minorticks_off(); a.set_xlabel("time"); a.set_xlim(100, 1810)
         a.plot([], [], color=O, lw=2.4, label="lived 600 or more, still there at 1800"); a.plot([], [], color=B, lw=1, label="other rings")
-    ax[0].text(1800, 415, "a circle as wide as the box", color=G, ha="right"); ax[0].set_ylabel("length of the ring (cells)"); ax[2].legend(frameon=False, loc="lower right"); plt.tight_layout(); plt.savefig("analysis/laws.png", dpi=125)
+    ax[0].text(1800, 415, "a circle as wide as the box", color=G, ha="right", bbox=dict(fc="white", ec="none", pad=1, alpha=.85)); ax[0].set_ylabel("length of the ring (cells)"); ax[2].legend(frameon=False, loc="lower right"); plt.tight_layout(); plt.savefig("analysis/laws.png", dpi=125)
