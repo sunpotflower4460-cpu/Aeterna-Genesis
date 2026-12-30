@@ -2,6 +2,7 @@
 beat = median over the rings of the swing of X in the last 400 / its mean; breath = the same for the soap (straight line taken out); big = a ball kept to the end with mean soap >= 3500"""
 import json, sys, numpy as np
 from pathlib import Path
+H = Path(__file__).resolve().parent
 def swing(y): y = np.array(y[-100:], float); t = np.arange(len(y)); return np.ptp(y - np.polyval(np.polyfit(t, y, 1), t)) / y.mean()
 def box(f):
     r = json.loads(Path(f).read_text()); p = r["params"]; K = [x for x in r["tracks"] if x["end"] == "kept"]; R = [x for x in K if x["kind"] == "ring"]; z = [np.mean(x["soap"]) for x in R]; B = np.array(r["box"])[75:]
