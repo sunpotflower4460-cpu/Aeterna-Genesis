@@ -1,4 +1,4 @@
-"""go.py PLAN DIR JOBS : cases -> DIR/ (skips what is done). Bodies are followed over the last 1200 (rules of 20261225-flow-food/beat.py)"""
+"""go.py PLAN DIR JOBS [HOW MANY] : cases -> DIR/ (skips what is done). Bodies are followed over the last 1200 (rules of 20261225-flow-food/beat.py)"""
 import importlib.util, json, sys, time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -13,4 +13,4 @@ def one(a):
 if __name__ == "__main__":
     C = json.loads((H / sys.argv[1]).read_text())["cases"]; d = sys.argv[2]; (H / d).mkdir(exist_ok=True)
     with ProcessPoolExecutor(int(sys.argv[3])) as ex:
-        for r in ex.map(one, [(k, c, d) for k, c in C.items() if not (H / d / f"{k}.json").exists()]): print(r["case"], r["seconds"], "s", "ok" if r["ok"] else "BROKEN", flush=True)
+        for r in ex.map(one, [(k, c, d) for k, c in C.items() if not (H / d / f"{k}.json").exists()][:int(sys.argv[4]) if len(sys.argv) > 4 else None]): print(r["case"], r["seconds"], "s", "ok" if r["ok"] else "BROKEN", flush=True)
