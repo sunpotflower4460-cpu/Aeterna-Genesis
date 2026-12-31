@@ -1,4 +1,4 @@
-"""go.py PLAN DIR JOBS [HOW MANY] : cases -> DIR/*.json, *.npz. Only looks; the run is never touched.
+"""bag.py PLAN DIR JOBS [HOW MANY] : cases -> DIR/*.json, *.npz. Only looks; the run is never touched.
 1. every ring and ball there at t = 400, followed as in 20270109-one-ring/go.py (size, food, beat after beat).
 2. THE BIG BODY: the largest soap body at the end, followed BACK in time by overlap to t = 100. At every record: cells, foods and X, Y in its wall (th-weighted), the water it shuts off (0 = open).
    Every 4th record: SHELTERED water = water cells from which, of 26 straight directions, at least 20 meet this body within half a box; the same rule for open cups and closed bags. DEEP = at least 3 cells from any soap. X, Y, A, B in deep sheltered water and in deep other water (outside).
@@ -37,20 +37,20 @@ def away(s):
     q = np.pad(s, 8, mode="wrap"); return nd.distance_transform_edt(~q)[(slice(8, -8),) * 3]
 def big(O, F):
     """F from T1 on. back from the end"""
-    N = len(F); rec = [None] * N; m = None; o1 = T1 // EV
+    N = len(F); rec = [None] * N; m = end = None; o1 = T1 // EV
     for i in range(N - 1, -1, -1):
         s = O[o1 + i][0] > 100; l = split(s); c = np.bincount(l[l > 0]) if s.any() else np.zeros(1)
         j = int(c.argmax()) if m is None else int(np.bincount(l[m]).argmax()) if not (l[m] == 0).all() else 0
         if m is not None and j == 0:
             c2 = np.bincount(l[m]); c2[0] = 0; j = int(c2.argmax()) if c2.sum() else 0
         if not j: break
-        m = l == j; u, A, B, Y = (q.astype(float) for q in F[i]); X = O[o1 + i][1].astype(float); w = th(u) * m; W = w.sum(); r = dict(t=T1 + i * EV, cells=int(m.sum()), bodies=int((c > 0).sum()), shut=int(shut(m).sum()), **{k: float((q * w).sum() / W) for k, q in zip("ABXY", (A, B, X, Y))})
+        m = l == j; end = m if end is None else end; u, A, B, Y = (q.astype(float) for q in F[i]); X = O[o1 + i][1].astype(float); w = th(u) * m; W = w.sum(); r = dict(t=T1 + i * EV, cells=int(m.sum()), bodies=int((c > 0).sum()), shut=int(shut(m).sum()), **{k: float((q * w).sum() / W) for k, q in zip("ABXY", (A, B, X, Y))})
         if i % 4 == 0:
             d = away(s) >= 3; g = shelter(m) & ~s; a = g & d; b = ~g & ~s & d; r.update(sheltered=int(g.sum()), deep=int(a.sum()), out=int(b.sum()))
             for nm, z in (("in", a), ("out", b)):
                 if z.sum() >= 20: r.update({k + nm: float(q[z].mean()) for k, q in zip("ABXY", (A, B, X, Y))})
         rec[i] = r
-    return [r for r in rec if r], m
+    return [r for r in rec if r], end
 def together(O, m, T, spacing):
     """phase of X in each cell of m over the last 10 beats, against the body's mean; in beats"""
     k = int(10 * spacing / EV); Z = np.array([o[1][m] for o in O[-k:]], float); t = np.arange(k) * EV; e = np.exp(-2j * np.pi * t / spacing) * np.hanning(k); f = (e[:, None] * (Z - Z.mean(0))).sum(0); p = np.angle(f / f.sum()) / 2 / np.pi; return dict(spread=float(p.std()), low=float(np.quantile(p, .05)), high=float(np.quantile(p, .95)))
