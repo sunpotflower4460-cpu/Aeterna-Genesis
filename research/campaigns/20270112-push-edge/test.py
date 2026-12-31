@@ -1,0 +1,16 @@
+"""test.py [DIR ...] : the registered lines N1-N7 (PLAN.json)"""
+import sys, json, numpy as np
+from pathlib import Path
+from read import rows
+D=sys.argv[1:] or ["evidence"]; Q=[q for d in D for q in rows(d)]; w=lambda s:[q for q in Q if q["world"]==s]; R=[json.loads(f.read_text()) for d in D for f in Path(d).glob("*.json")]
+print(len(R),"boxes, all ok:",all(r["ok"] for r in R),"| bodies read:",{s:len(w(s)) for s in sorted({q["world"] for q in Q})})
+sh=lambda v:"%d of %d"%(sum(q["beat"] for q in v),len(v)); W=lambda v:len({q["seed"] for q in v})
+L=w("lean_pull0.1"); mv=[q for q in L if q["quiet"] and q["out"]>=5]; st=[q for q in L if q["quiet"] and q["out"]<2]; f=lambda v:np.mean([q["beat"] for q in v]) if v else np.nan
+print("N1 MAIN quiet at first, moved >= 5 cells towards the edge: beat at the end",sh(mv),"(whites %d; rings %s, balls %s)"%(W(mv),sh([q for q in mv if q["kind0"]=="ring"]),sh([q for q in mv if q["kind0"]=="ball"])),"| moved < 2:",sh(st),"| between:",sh([q for q in L if q["quiet"] and 2<=q["out"]<5]),"->","MOVING TO THE FOOD TURNS THE BEAT ON" if len(mv)>=8 and W(mv)>=5 and len(st)>=5 and f(mv)>=.8 and f(st)<=.2 else "NOT SHOWN")
+S=[q for q in w("still_pull0.1") if q["d0"]>=5]; sm=[q for q in S if q["out"]>=5]; print("N2 no-beat world, start depth >= 5:",len(S),"moved >= 5:",len(sm),"of these beat",sum(q["beat"] for q in sm),"| lean, start depth >= 5: moved >= 5:",sum(q["out"]>=5 for q in L if q["d0"]>=5),"of",sum(q["d0"]>=5 for q in L),"->","THE MOVE DOES NOT NEED THE BEAT" if len(sm)>=4 and not any(q["beat"] for q in sm) else "not shown")
+md={s:(len(v),round(float(np.median(v)),2)) for s in ("lean_pull0.1","lean_none0.002","all_pull0.1","lean_push0.05") if (v:=[q["out"] for q in w(s) if q["d0"]>=5])}; print("N3 median way towards the edge, start depth >= 5 (n, cells):",md,"->","AS THE LAW SAYS" if len(md)==4 and md["lean_pull0.1"][1]>=3 and abs(md["all_pull0.1"][1])<=1 and abs(md["lean_none0.002"][1])<=1 and md["lean_push0.05"][1]<=-1 else "not as the law says")
+r=[q for q in w("rich_pull0.03") if q["out"]>=5 and q["d1"]<=1.5 and len(q["rises"])>=2]; k=[q for q in r if q["swing"]<.1]; print("N4 high food, beat on the way, came to the edge:",len(r),"(whites %d)"%W(r),"without beat at the end",len(k),"->","MOVING TO THE FOOD TURNS THE BEAT OFF" if len(r)>=5 and len(k)>=.8*len(r) else "not shown",[(q["kind0"],q["kind1"],round(q["d0"],1),round(q["swing"],2),[int(t) for t in q["rises"]]) for q in r])
+on=[q for q in mv if q["beat"]]; g=lambda k:sorted(round(q["Aon"],2) for q in on if q["kind0"]==k); print("N5 food A when the first beat comes: rings",g("ring"),"balls",g("ball"),"-> median ring %.2f, ball %.2f"%(np.median(g("ring") or [np.nan]),np.median(g("ball") or [np.nan])))
+rg=[q for q in L if q["kind0"]=="ring" and q["out"]>=3]; print("N6 rings that moved >= 3 (low food): still rings",sum(q["kind1"]=="ring" for q in rg),"of",len(rg),"| their ends",{e:sum(q["end"]==e for q in rg) for e in {q["end"] for q in rg}})
+p=[q for q in w("lean_push0.05") if not q["quiet"] and q["out"]<=-3]; print("N7 pushed away >= 3 from the food, not quiet at first: beat at the end",sh(p),[(q["kind0"],round(q["out"],1),round(q["swing"],2),round(q["A1"],2)) for q in p])
+if "-v" in sys.argv: pass
